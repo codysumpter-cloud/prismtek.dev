@@ -1,0 +1,22 @@
+{
+  "$schema": "./node_modules/wrangler/config-schema.json",
+  "name": "prismtek-site",
+  "pages_build_output_dir": "dist",
+  "compatibility_date": "2026-03-27",
+  "compatibility_flags": ["nodejs_compat"],
+  "vars": {
+    "APP_ORIGIN": "https://app.prismtek.dev",
+    "BMO_MODEL": "@cf/nvidia/nemotron-3-120b-a12b"
+  },
+  "d1_databases": [
+    {
+      "binding": "PRISMTEK_DB",
+      "database_name": "prismtek-site-live",
+      "database_id": "8259ada6-99b8-4e91-b823-241ead9d7b3d",
+      "preview_database_id": "8259ada6-99b8-4e91-b823-241ead9d7b3d"
+    }
+  ],
+  "ai": {
+    "binding": "AI"
+  }
+}
