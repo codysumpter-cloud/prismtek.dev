@@ -1,0 +1,15 @@
+{
+  "name": "Prismtek Pixel Studio",
+  "short_name": "Pixel Studio",
+  "description": "Tablet-first Prismtek pixel art studio for drawing sprites and animation frames.",
+  "start_url": "/pixel-studio-ipad/",
+  "scope": "/pixel-studio-ipad/",
+  "display": "standalone",
+  "background_color": "#0e1022",
+  "theme_color": "#111226",
+  "orientation": "any",
+  "icons": [
+    { "src": "/apple-touch-icon.png", "sizes": "180x180", "type": "image/png" },
+    { "src": "/favicon-32x32.png", "sizes": "32x32", "type": "image/png" }
+  ]
+}
