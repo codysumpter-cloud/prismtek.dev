@@ -1,0 +1,48 @@
+{
+  "name": "prismtek-site",
+  "dockerComposeFile": [
+    "../compose.yaml"
+  ],
+  "service": "dev",
+  "workspaceFolder": "/workspace",
+  "shutdownAction": "stopCompose",
+  "forwardPorts": [
+    8787,
+    8788,
+    8081,
+    5173
+  ],
+  "portsAttributes": {
+    "8787": {
+      "label": "Prismtek full local stack",
+      "onAutoForward": "openBrowser"
+    },
+    "8788": {
+      "label": "Pixel Snake worker",
+      "onAutoForward": "silent"
+    },
+    "8081": {
+      "label": "OpenClaw gateway",
+      "onAutoForward": "silent"
+    },
+    "5173": {
+      "label": "Vite UI only",
+      "onAutoForward": "silent"
+    }
+  },
+  "postCreateCommand": "bash scripts/bootstrap-codespaces.sh",
+  "postStartCommand": "python3 scripts/runtime_doctor.py --profile codespaces",
+  "customizations": {
+    "vscode": {
+      "extensions": [
+        "ms-azuretools.vscode-docker",
+        "ms-python.python",
+        "dbaeumer.vscode-eslint",
+        "esbenp.prettier-vscode"
+      ],
+      "settings": {
+        "terminal.integrated.defaultProfile.linux": "bash"
+      }
+    }
+  }
+}
