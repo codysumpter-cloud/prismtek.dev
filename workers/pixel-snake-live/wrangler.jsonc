@@ -1,0 +1,33 @@
+{
+  "$schema": "../../node_modules/wrangler/config-schema.json",
+  "name": "prismtek-pixel-snake-live",
+  "main": "src/index.js",
+  "compatibility_date": "2026-03-27",
+  "compatibility_flags": ["nodejs_compat"],
+  "d1_databases": [
+    {
+      "binding": "PRISMTEK_DB",
+      "database_name": "prismtek-site-live",
+      "database_id": "8259ada6-99b8-4e91-b823-241ead9d7b3d",
+      "preview_database_id": "8259ada6-99b8-4e91-b823-241ead9d7b3d"
+    }
+  ],
+  "durable_objects": {
+    "bindings": [
+      {
+        "name": "PIXEL_SNAKE_LOBBY",
+        "class_name": "PixelSnakeLobby"
+      },
+      {
+        "name": "PIXEL_SNAKE_ARENAS",
+        "class_name": "PixelSnakeArenaRoom"
+      }
+    ]
+  },
+  "migrations": [
+    {
+      "tag": "v1",
+      "new_sqlite_classes": ["PixelSnakeLobby", "PixelSnakeArenaRoom"]
+    }
+  ]
+}
