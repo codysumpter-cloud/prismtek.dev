@@ -1,0 +1,143 @@
+openapi: 3.1.0
+info:
+  title: Prismtek Sprite Sheet to GIF Action
+  version: 1.0.0
+  description: >-
+    Creates an iPhone-friendly launch link for the Prismtek Sprite Sheet to GIF browser tool.
+    ChatGPT can pass sprite-sheet settings and optional uploaded file references. The action
+    returns a tool URL and step-by-step handoff instructions. The GIF is generated locally in
+    the Prismtek browser tool.
+servers:
+  - url: https://prismtek.dev
+    description: Prismtek production site
+paths:
+  /api/spritesheet-gif/launch:
+    post:
+      operationId: createSpriteSheetGifLaunch
+      summary: Create a preconfigured launch link for the Prismtek Sprite Sheet to GIF tool.
+      description: >-
+        Use this when the user wants to turn a sprite sheet into an animated GIF from ChatGPT,
+        especially on iPhone. If the user uploaded a sprite sheet in the conversation, pass it in
+        openaiFileIdRefs. ChatGPT Actions provide file references at runtime, but this action does
+        not return an image file directly. It returns a Prismtek tool URL plus instructions.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: false
+              properties:
+                openaiFileIdRefs:
+                  type: array
+                  description: >-
+                    Optional sprite sheet files from the ChatGPT conversation. The parameter must
+                    be named openaiFileIdRefs. Runtime values are populated by ChatGPT as file
+                    reference objects with name, id, mime_type, and download_link. PNG, WEBP, JPG,
+                    and GIF sprite sheets are acceptable.
+                  items:
+                    type: string
+                rows:
+                  type: integer
+                  minimum: 1
+                  maximum: 64
+                  default: 1
+                  description: Number of sprite rows in the sheet.
+                columns:
+                  type: integer
+                  minimum: 1
+                  maximum: 64
+                  default: 4
+                  description: Number of sprite columns in the sheet.
+                frameDelayMs:
+                  type: integer
+                  minimum: 10
+                  maximum: 5000
+                  default: 120
+                  description: Delay per animation frame in milliseconds.
+                scale:
+                  type: integer
+                  minimum: 1
+                  maximum: 12
+                  default: 4
+                  description: Pixel scale multiplier for the exported GIF.
+                startFrame:
+                  type: integer
+                  minimum: 1
+                  default: 1
+                  description: One-based first frame to include.
+                endFrame:
+                  type: integer
+                  minimum: 0
+                  default: 0
+                  description: One-based final frame to include. Use 0 for all frames.
+                offsetTop:
+                  type: integer
+                  minimum: 0
+                  default: 0
+                  description: Pixels to trim from the top before slicing frames.
+                offsetBottom:
+                  type: integer
+                  minimum: 0
+                  default: 0
+                  description: Pixels to trim from the bottom before slicing frames.
+                offsetLeft:
+                  type: integer
+                  minimum: 0
+                  default: 0
+                  description: Pixels to trim from the left before slicing frames.
+                offsetRight:
+                  type: integer
+                  minimum: 0
+                  default: 0
+                  description: Pixels to trim from the right before slicing frames.
+                alphaMode:
+                  type: string
+                  enum:
+                    - keep
+                    - fill
+                  default: keep
+                  description: Whether to keep transparency where possible or fill transparent pixels.
+                background:
+                  type: string
+                  pattern: '^#[0-9a-fA-F]{6}$'
+                  default: '#000000'
+                  description: Background fill color used when alphaMode is fill.
+              required:
+                - rows
+                - columns
+      responses:
+        '200':
+          description: Launch link and handoff instructions.
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  ok:
+                    type: boolean
+                  tool:
+                    type: string
+                  toolUrl:
+                    type: string
+                    format: uri
+                  toolPath:
+                    type: string
+                  settings:
+                    type: object
+                  files:
+                    type: array
+                    items:
+                      type: object
+                  instructions:
+                    type: array
+                    items:
+                      type: string
+                  limitation:
+                    type: string
+                  futureBackendUpgrade:
+                    type: string
+        '400':
+          description: Invalid request body.
+        '405':
+          description: Unsupported HTTP method.
