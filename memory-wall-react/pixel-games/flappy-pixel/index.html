@@ -1,0 +1,139 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1">
+  <title>Flappy Pixel</title>
+  <style>
+    :root{color-scheme:dark}
+    body{margin:0;font-family:"Trebuchet MS",system-ui,sans-serif;background:linear-gradient(180deg,#11172b,#1d1330 60%,#281d36);color:#fff;min-height:100vh}
+    .page{display:grid;gap:16px;padding:18px;max-width:1380px;margin:0 auto}
+    .hero,.panel{background:rgba(16,19,37,.88);border:1px solid rgba(128,145,255,.35);box-shadow:8px 8px 0 rgba(13,9,20,.28);padding:18px}
+    .hero{display:grid;gap:14px}
+    .hero-grid,.game-shell{display:grid;gap:16px;grid-template-columns:minmax(0,1.35fr) minmax(280px,.85fr)}
+    .eyebrow{font-size:.78rem;letter-spacing:.2em;text-transform:uppercase;color:#ffcf95}
+    h1,h2,h3,p{margin:0}
+    .actions,.mode-row,.settings-grid,.challenge-actions{display:flex;flex-wrap:wrap;gap:10px}
+    .button,button,select,input{font:inherit}
+    .button,button{padding:10px 14px;border:1px solid #7e85ff;background:#262f67;color:#fff;cursor:pointer}
+    .button[data-active="true"],button.primary{background:#ffcf95;color:#241730;border-color:#ffcf95}
+    canvas{display:block;width:100%;height:auto;border:3px solid #8aa0ff;image-rendering:pixelated;background:#111}
+    .canvas-shell{display:grid;gap:12px}
+    .status{padding:10px 12px;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.14)}
+    .pill{display:inline-flex;padding:6px 10px;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.14);font-size:.85rem}
+    .meta-grid,.sidebar{display:grid;gap:16px}
+    .meta-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+    .list{margin:0;padding-left:18px;display:grid;gap:6px}
+    .list li{display:flex;justify-content:space-between;gap:12px}
+    .summary{display:grid;gap:8px}
+    .summary[hidden],.tutorial[hidden]{display:none}
+    .cosmetics{display:grid;gap:12px}
+    .cosmetics label{display:grid;gap:6px}
+    .tutorial{padding:12px;border:1px dashed rgba(255,255,255,.24);background:rgba(255,255,255,.06)}
+    .small{font-size:.92rem;color:#d9d3ec}
+    input,select{padding:10px 12px;background:#11172b;color:#fff;border:1px solid rgba(128,145,255,.35)}
+    @media (max-width:960px){.hero-grid,.game-shell{grid-template-columns:1fr}.meta-grid{grid-template-columns:1fr}}
+  </style>
+</head>
+<body>
+  <main class="page">
+    <section class="hero">
+      <span class="eyebrow">Flagship runner</span>
+      <div class="hero-grid">
+        <div>
+          <h1>Flappy Pixel</h1>
+          <p class="small">Premium endless runner with rotating modifiers, async duels, expressive cosmetics, and a much tighter loop than the legacy build.</p>
+          <div class="actions">
+            <button class="primary" id="restart" type="button">Restart</button>
+            <button id="pause" type="button">Pause</button>
+            <a class="button" href="/play/flappy-pixel/">Open game hub</a>
+          </div>
+        </div>
+        <div class="panel">
+          <h2>Daily modifier</h2>
+          <p id="daily-modifier" class="small">Loading modifier...</p>
+          <p class="small">Supports keyboard, mouse, touch, and basic controller flap input. Press <strong>P</strong> to pause or <strong>R</strong> to restart.</p>
+        </div>
+      </div>
+    </section>
+
+    <section class="game-shell">
+      <div class="panel canvas-shell">
+        <div class="mode-row">
+          <button class="button" data-mode="classic" data-active="true" type="button">Classic</button>
+          <button class="button" data-mode="mirror" type="button">Mirror</button>
+          <button class="button" data-mode="turbo" type="button">Turbo</button>
+          <button class="button" data-mode="challenge" type="button">Challenge</button>
+          <span class="pill">Mode: <strong id="current-mode" style="margin-left:8px">classic</strong></span>
+        </div>
+        <canvas id="flappy-canvas" width="420" height="720" aria-label="Flappy Pixel game canvas"></canvas>
+        <div class="status" id="milestone-message">Ready to fly.</div>
+        <section class="tutorial" id="tutorial-panel">
+          <h3>How to play</h3>
+          <p class="small">Tap, click, press Space, or use controller A to flap. Clear gates to score, brush pipes for near-miss bonus feedback, and use the game hub to turn strong runs into async duels.</p>
+        </section>
+        <section class="panel summary" id="summary-panel" hidden>
+          <h2>Run summary</h2>
+          <div class="meta-grid">
+            <div class="status">Score <strong id="summary-score">0</strong></div>
+            <div class="status">Best <strong id="summary-best">0</strong></div>
+          </div>
+          <div>
+            <h3>Unlocks</h3>
+            <ul class="list" id="summary-unlocks"><li>No new unlocks this run.</li></ul>
+          </div>
+        </section>
+      </div>
+
+      <aside class="sidebar">
+        <section class="panel">
+          <h2>Profile</h2>
+          <label>
+            <span class="small">Pilot name</span>
+            <input id="player-name" maxlength="40" value="Guest">
+          </label>
+          <div class="challenge-actions">
+            <button id="save-profile" type="button">Save profile</button>
+            <span class="pill" id="lobby-status">Connecting shared platform...</span>
+          </div>
+        </section>
+
+        <section class="panel">
+          <h2>Customization</h2>
+          <div class="cosmetics" id="cosmetics-shell"></div>
+        </section>
+
+        <section class="panel">
+          <h2>Options</h2>
+          <div class="settings-grid">
+            <label><input id="mute-toggle" type="checkbox"> Mute</label>
+            <label><input id="motion-toggle" type="checkbox"> Reduced motion</label>
+            <label><input id="tutorial-toggle" type="checkbox" checked> Show tutorial</label>
+          </div>
+        </section>
+
+        <section class="panel">
+          <h2>Top pilots</h2>
+          <ol class="list" id="leaderboard-list"><li>Loading leaderboard...</li></ol>
+        </section>
+
+        <section class="panel">
+          <h2>Async duels</h2>
+          <label>
+            <span class="small">Score to beat</span>
+            <input id="challenge-score" inputmode="numeric" value="25">
+          </label>
+          <div class="challenge-actions">
+            <button id="create-challenge" type="button">Create challenge</button>
+            <span id="challenge-status" class="small"></span>
+          </div>
+          <ul class="list" id="challenge-list"><li>No open duels yet.</li></ul>
+        </section>
+      </aside>
+    </section>
+  </main>
+
+  <script src="/memory-wall-react/pixel-games/shared/platform.js"></script>
+  <script type="module" src="./flappy-runtime.js"></script>
+</body>
+</html>
