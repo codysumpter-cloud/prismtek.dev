@@ -1,0 +1,252 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Crossy Pixel</title>
+  <style>
+    :root { color-scheme: dark; }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: "Trebuchet MS", system-ui, sans-serif;
+      background: linear-gradient(180deg, #09111f, #151c33 54%, #24162a);
+      color: #fff5ec;
+      min-height: 100vh;
+    }
+    .page {
+      max-width: 1320px;
+      margin: 0 auto;
+      padding: 18px;
+      display: grid;
+      gap: 16px;
+    }
+    .hero,
+    .panel {
+      background: rgba(11, 14, 28, 0.9);
+      border: 1px solid rgba(128, 145, 255, 0.28);
+      box-shadow: 10px 10px 0 rgba(8, 5, 14, 0.28);
+      padding: 18px;
+    }
+    .hero-grid,
+    .game-shell {
+      display: grid;
+      gap: 16px;
+      grid-template-columns: minmax(0, 1.3fr) minmax(300px, 0.8fr);
+    }
+    .eyebrow {
+      font-size: 0.78rem;
+      letter-spacing: 0.22em;
+      text-transform: uppercase;
+      color: #ffcf95;
+    }
+    h1,
+    h2,
+    h3,
+    p { margin: 0; }
+    .small {
+      font-size: 0.94rem;
+      line-height: 1.6;
+      color: rgba(240, 234, 255, 0.84);
+    }
+    .actions,
+    .row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+    .button,
+    button {
+      font: inherit;
+      padding: 10px 14px;
+      border: 1px solid #7e85ff;
+      background: #262f67;
+      color: #fff;
+      cursor: pointer;
+      text-decoration: none;
+    }
+    button.primary {
+      background: #ffcf95;
+      color: #241730;
+      border-color: #ffcf95;
+    }
+    .panel,
+    .sidebar,
+    .status-stack {
+      display: grid;
+      gap: 14px;
+    }
+    .play-panel {
+      display: grid;
+      gap: 12px;
+    }
+    canvas {
+      display: block;
+      width: min(100%, 420px);
+      height: auto;
+      margin: 0 auto;
+      image-rendering: pixelated;
+      border: 3px solid #8aa0ff;
+      background: #0e1324;
+    }
+    .status-bar {
+      padding: 10px 12px;
+      border: 1px solid rgba(255,255,255,0.14);
+      background: rgba(255,255,255,0.08);
+      line-height: 1.5;
+    }
+    .pad {
+      display: grid;
+      grid-template-columns: repeat(3, 64px);
+      gap: 8px;
+      justify-content: center;
+    }
+    .pad button {
+      min-height: 46px;
+    }
+    .leaderboard {
+      display: grid;
+      gap: 10px;
+    }
+    .leaderboard ol {
+      margin: 0;
+      padding-left: 20px;
+      display: grid;
+      gap: 8px;
+    }
+    .leaderboard li {
+      display: flex;
+      justify-content: space-between;
+      gap: 12px;
+    }
+    .summary[hidden] {
+      display: none;
+    }
+    .summary {
+      display: grid;
+      gap: 12px;
+    }
+    body.embed-mode {
+      background: #04070f;
+    }
+    body.embed-mode .page {
+      max-width: none;
+      min-height: 100dvh;
+      padding: 0;
+      gap: 0;
+    }
+    body.embed-mode .hero,
+    body.embed-mode .sidebar {
+      display: none;
+    }
+    body.embed-mode .game-shell {
+      grid-template-columns: 1fr;
+      gap: 0;
+      min-height: 100dvh;
+    }
+    body.embed-mode .panel {
+      border: 0;
+      box-shadow: none;
+      padding: 12px;
+      min-height: 100dvh;
+      background: #04070f;
+    }
+    body.embed-mode canvas {
+      max-height: min(82vh, 900px);
+    }
+    @media (max-width: 960px) {
+      .hero-grid,
+      .game-shell {
+        grid-template-columns: 1fr;
+      }
+      body.embed-mode .panel {
+        padding: 10px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <main class="page">
+    <section class="hero">
+      <span class="eyebrow">Castle climber</span>
+      <div class="hero-grid">
+        <div class="status-stack">
+          <h1>Crossy Pixel</h1>
+          <p class="small">
+            Crossy Pixel now climbs room by room through a castle tower with moving platforms,
+            crushers, cannons, bounce pads, treasure, and a more forgiving heart system.
+          </p>
+          <div class="actions">
+            <button class="primary" id="restart" type="button">Restart</button>
+            <button id="pause" type="button">Pause</button>
+            <a class="button" href="/play/crossy-pixel/">Open game hub</a>
+          </div>
+        </div>
+        <div class="panel">
+          <h2>How this run works</h2>
+          <p class="small">
+            Climb to the top door of each room, bank treasure when it is safe, and keep your hearts
+            alive long enough to turn one clean room into the next.
+          </p>
+          <p class="small">
+            Keyboard, swipe, tap pad, and controller input are all supported. The board tracks your
+            final tower score in castle mode.
+          </p>
+        </div>
+      </div>
+    </section>
+
+    <section class="game-shell">
+      <div class="panel play-panel">
+        <div class="status-bar" id="ui">Hearts 4 - Score 0 - Floor 1 - Best 0</div>
+        <div class="status-bar" id="room-label">Moonstone Keep - banner hall</div>
+        <canvas id="c" width="320" height="480" aria-label="Crossy Pixel castle mode game canvas"></canvas>
+        <section class="summary panel" id="summary-panel" hidden>
+          <h2>Run summary</h2>
+          <div class="status-bar">Score <strong id="summary-score">0</strong></div>
+          <div class="status-bar">Top floor <strong id="summary-floor">1</strong></div>
+          <div class="status-bar">Best <strong id="summary-best">0</strong></div>
+          <div class="status-bar" id="summary-status">Tower run over.</div>
+        </section>
+      </div>
+
+      <aside class="sidebar">
+        <section class="panel">
+          <h2>Controls</h2>
+          <div class="pad">
+            <button type="button"></button>
+            <button id="u" type="button">UP</button>
+            <button type="button"></button>
+            <button id="l" type="button">LEFT</button>
+            <button id="d" type="button">DOWN</button>
+            <button id="r" type="button">RIGHT</button>
+          </div>
+        </section>
+
+        <section class="panel">
+          <h2>Castle rules</h2>
+          <p class="small">Moving platforms cross the chasm rows. Wait for the timing instead of forcing the jump.</p>
+          <p class="small">Crushers flash hot before they slam. Cannons own a whole lane, so clear them decisively.</p>
+          <p class="small">Bounce pads and treasure rows are your comeback tools. Use them when the room opens up.</p>
+        </section>
+
+        <section class="panel leaderboard">
+          <h2>Top hoppers</h2>
+          <ol id="leaderboard-list"><li>Loading leaderboard...</li></ol>
+        </section>
+      </aside>
+    </section>
+  </main>
+
+  <script>
+    (function () {
+      const search = new URLSearchParams(window.location.search);
+      if (search.get("embed") === "1") {
+        document.body.classList.add("embed-mode");
+      }
+    })();
+  </script>
+  <script src="/memory-wall-react/pixel-games/shared/platform.js"></script>
+  <script type="module" src="./crossy-runtime.js"></script>
+</body>
+</html>
