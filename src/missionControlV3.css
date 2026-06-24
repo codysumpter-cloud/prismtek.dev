@@ -1,0 +1,559 @@
+.mission-control-shell {
+  display: grid;
+  gap: 18px;
+}
+
+.mission-control-topbar {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 14px;
+  align-items: center;
+}
+
+.mission-control-topbar-copy {
+  display: grid;
+  gap: 6px;
+}
+
+.mission-control-topbar-copy p {
+  margin: 0;
+}
+
+.mission-control-topbar-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.mission-control-overview-grid,
+.mission-control-panel-grid,
+.mission-control-provenance-grid,
+.mission-control-mini-board,
+.mission-control-roster-grid,
+.mission-control-detail-grid {
+  display: grid;
+  gap: 16px;
+}
+
+.mission-control-overview-grid {
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+}
+
+.mission-control-panel-grid,
+.mission-control-provenance-grid {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+.mission-control-roster-grid {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+.mission-control-detail-grid {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+}
+
+.mission-control-metric-card,
+.mission-control-spotlight-card,
+.mission-control-provenance-card,
+.mission-control-mini-column,
+.mission-control-agent-card {
+  background: rgba(255, 255, 255, 0.82);
+  border: 1px solid rgba(99, 77, 66, 0.16);
+  box-shadow: 5px 5px 0 rgba(34, 22, 20, 0.1);
+}
+
+.mission-control-metric-card,
+.mission-control-spotlight-card,
+.mission-control-provenance-card {
+  padding: 16px;
+  display: grid;
+  gap: 10px;
+}
+
+.mission-control-metric-top,
+.mission-control-spotlight-top,
+.mission-control-provenance-top,
+.mission-control-provenance-meta,
+.mission-control-mini-column-top,
+.mission-control-list-row,
+.mission-control-kv {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 10px;
+  align-items: center;
+}
+
+.mission-control-metric-label,
+.mission-control-metric-subtext,
+.mission-control-provenance-note,
+.mission-control-empty,
+.mission-control-list-row span,
+.mission-control-mini-column p,
+.mission-control-tab-helper,
+.mission-control-kv span {
+  color: var(--card-muted);
+}
+
+.mission-control-metric-value {
+  font-family: "Press Start 2P", monospace;
+  font-size: 1.25rem;
+  color: var(--card-heading);
+  line-height: 1.5;
+}
+
+.mission-control-stat-grid {
+  display: grid;
+  gap: 10px;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+.mission-control-stat-grid strong,
+.mission-control-mini-column strong,
+.mission-control-spotlight-card strong,
+.mission-control-provenance-card strong,
+.mission-control-agent-card strong,
+.mission-control-kv strong {
+  color: var(--card-heading);
+}
+
+.mission-control-stat-grid span,
+.mission-control-provenance-meta code {
+  color: var(--card-muted);
+}
+
+.mission-control-provenance-meta code {
+  display: inline-block;
+  max-width: 100%;
+  padding: 4px 6px;
+  border-radius: 10px;
+  background: rgba(23, 22, 35, 0.06);
+  overflow-wrap: anywhere;
+  font-size: 0.78rem;
+}
+
+.mission-control-tab-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.mission-control-tab {
+  display: grid;
+  gap: 4px;
+  min-width: 180px;
+  padding: 12px 14px;
+  border: 1px solid rgba(99, 77, 66, 0.18);
+  background: rgba(255, 255, 255, 0.78);
+  color: var(--card-heading);
+  text-align: left;
+  cursor: pointer;
+}
+
+.mission-control-tab.active {
+  border-color: rgba(89, 217, 255, 0.46);
+  background: rgba(240, 249, 255, 0.94);
+  box-shadow: 5px 5px 0 rgba(34, 22, 20, 0.12);
+}
+
+.mission-control-tab-title {
+  font-family: "Press Start 2P", monospace;
+  font-size: 0.72rem;
+  line-height: 1.6;
+}
+
+.mission-control-spotlight-card ul,
+.mission-control-provenance-card ul,
+.mission-control-mini-column ul {
+  margin: 0;
+  padding-left: 18px;
+}
+
+.mission-control-activity-list,
+.mission-control-attention-list {
+  display: grid;
+  gap: 12px;
+}
+
+.mission-control-activity-item,
+.mission-control-attention-item {
+  padding: 12px 14px;
+  border: 1px solid rgba(99, 77, 66, 0.14);
+  background: rgba(255, 255, 255, 0.66);
+}
+
+.mission-control-activity-item p,
+.mission-control-attention-item p,
+.mission-control-mini-column p,
+.mission-control-provenance-note,
+.mission-control-list-row p,
+.mission-control-agent-card p {
+  margin: 0;
+  line-height: 1.6;
+}
+
+.mission-control-mini-board {
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+}
+
+.mission-control-mini-column {
+  padding: 14px;
+  display: grid;
+  gap: 10px;
+}
+
+.mission-control-mini-column ul {
+  display: grid;
+  gap: 8px;
+}
+
+.mission-control-mini-column li {
+  color: var(--card-heading);
+}
+
+.mission-control-list-row {
+  padding: 10px 12px;
+  border: 1px solid rgba(99, 77, 66, 0.12);
+  background: rgba(255, 255, 255, 0.58);
+}
+
+.mission-control-agent-card {
+  display: grid;
+  gap: 12px;
+  padding: 14px;
+  text-align: left;
+  cursor: pointer;
+}
+
+.mission-control-agent-card.selected {
+  border-color: rgba(89, 217, 255, 0.46);
+  background: rgba(240, 249, 255, 0.94);
+  box-shadow: 5px 5px 0 rgba(34, 22, 20, 0.12);
+}
+
+.mission-control-kv {
+  padding: 10px 12px;
+  border: 1px solid rgba(99, 77, 66, 0.12);
+  background: rgba(255, 255, 255, 0.58);
+}
+
+.mission-control-openclaw-incident-strip {
+  display: grid;
+  gap: 10px;
+  padding: 12px 14px;
+  border: 1px solid rgba(99, 77, 66, 0.18);
+  background: rgba(255, 249, 240, 0.9);
+}
+
+.mission-control-openclaw-incident-copy p {
+  margin: 6px 0 0;
+  color: var(--card-heading);
+}
+
+.mission-control-openclaw-route {
+  gap: 20px;
+}
+
+.mission-control-openclaw-route .hero,
+.mission-control-openclaw-route .panel {
+  position: relative;
+  overflow: hidden;
+  background:
+    linear-gradient(180deg, rgba(34, 25, 48, 0.98), rgba(17, 16, 30, 0.98)),
+    linear-gradient(180deg, rgba(255, 255, 255, 0.04), rgba(255, 255, 255, 0));
+  border-color: rgba(124, 242, 255, 0.18);
+  color: #fff4ea;
+}
+
+.mission-control-openclaw-route .hero::before,
+.mission-control-openclaw-route .panel::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background:
+    linear-gradient(90deg, rgba(124, 242, 255, 0.08) 1px, transparent 1px),
+    linear-gradient(180deg, rgba(247, 130, 194, 0.08) 1px, transparent 1px);
+  background-size: 18px 18px;
+  opacity: 0.55;
+  pointer-events: none;
+}
+
+.mission-control-openclaw-route .hero > *,
+.mission-control-openclaw-route .panel > * {
+  position: relative;
+  z-index: 1;
+}
+
+.mission-control-openclaw-route .hero h1,
+.mission-control-openclaw-route .section-title,
+.mission-control-openclaw-route .game-platform-card h3,
+.mission-control-openclaw-route .hero-card h2,
+.mission-control-openclaw-route .mission-control-openclaw-card strong,
+.mission-control-openclaw-route .mission-control-openclaw-score strong {
+  color: #fff4ea;
+}
+
+.mission-control-openclaw-route .hero-copy,
+.mission-control-openclaw-route .section-body,
+.mission-control-openclaw-route .body-copy,
+.mission-control-openclaw-route .mission-control-empty,
+.mission-control-openclaw-route .mission-control-list-row p,
+.mission-control-openclaw-route .mission-control-openclaw-marquee-note,
+.mission-control-openclaw-route .mission-control-tab-helper,
+.mission-control-openclaw-route .mission-control-openclaw-tab-helper {
+  color: rgba(255, 244, 234, 0.82);
+}
+
+.mission-control-openclaw-route .hero-card,
+.mission-control-openclaw-route .game-platform-card,
+.mission-control-openclaw-route .mission-control-metric-card,
+.mission-control-openclaw-route .mission-control-spotlight-card,
+.mission-control-openclaw-route .mission-control-provenance-card,
+.mission-control-openclaw-route .mission-control-mini-column,
+.mission-control-openclaw-route .mission-control-agent-card,
+.mission-control-openclaw-card {
+  background:
+    linear-gradient(180deg, rgba(54, 39, 73, 0.96), rgba(26, 23, 44, 0.98)),
+    rgba(22, 18, 36, 0.94);
+  border-color: rgba(124, 242, 255, 0.18);
+  box-shadow: 8px 8px 0 rgba(11, 9, 20, 0.35);
+}
+
+.mission-control-openclaw-route .mission-control-list-row,
+.mission-control-openclaw-route .mission-control-kv,
+.mission-control-openclaw-route .mission-control-activity-item,
+.mission-control-openclaw-route .mission-control-attention-item {
+  background: rgba(255, 255, 255, 0.05);
+  border-color: rgba(124, 242, 255, 0.14);
+}
+
+.mission-control-openclaw-route .mission-control-tab,
+.mission-control-openclaw-tab {
+  display: grid;
+  gap: 6px;
+  min-width: 180px;
+  padding: 13px 14px;
+  border: 1px solid rgba(124, 242, 255, 0.18);
+  background: rgba(31, 25, 46, 0.92);
+  color: #fff4ea;
+  text-align: left;
+  cursor: pointer;
+  box-shadow: 5px 5px 0 rgba(11, 9, 20, 0.25);
+}
+
+.mission-control-openclaw-route .mission-control-tab.active,
+.mission-control-openclaw-tab.active {
+  border-color: rgba(247, 130, 194, 0.56);
+  background:
+    linear-gradient(180deg, rgba(74, 42, 90, 0.98), rgba(45, 28, 65, 0.98));
+}
+
+.mission-control-openclaw-tab-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.mission-control-openclaw-tab-title {
+  font-family: "Press Start 2P", monospace;
+  font-size: 0.72rem;
+  line-height: 1.6;
+}
+
+.mission-control-openclaw-tab-helper {
+  font-size: 0.84rem;
+}
+
+.mission-control-openclaw-hero-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1.45fr) minmax(320px, 0.95fr);
+  gap: 18px;
+}
+
+.mission-control-openclaw-brand-panel {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: 18px;
+  align-items: start;
+}
+
+.mission-control-openclaw-brand-copy {
+  display: grid;
+  gap: 12px;
+}
+
+.mission-control-openclaw-hero-stack {
+  display: grid;
+  gap: 16px;
+}
+
+.mission-control-openclaw-hero-card {
+  display: grid;
+  gap: 10px;
+}
+
+.mission-control-openclaw-mark-frame {
+  display: grid;
+  place-items: center;
+  width: 120px;
+  min-width: 120px;
+  aspect-ratio: 1;
+  padding: 10px;
+  border: 1px solid rgba(124, 242, 255, 0.22);
+  background:
+    linear-gradient(180deg, rgba(255, 255, 255, 0.06), rgba(255, 255, 255, 0.02)),
+    rgba(14, 12, 24, 0.98);
+  box-shadow: inset 0 0 0 4px rgba(247, 130, 194, 0.1);
+}
+
+.mission-control-openclaw-mark {
+  width: 100%;
+  height: auto;
+  image-rendering: pixelated;
+  shape-rendering: crispEdges;
+}
+
+.mission-control-openclaw-shell {
+  display: grid;
+  gap: 16px;
+}
+
+.mission-control-openclaw-marquee {
+  display: grid;
+  grid-template-columns: minmax(0, 1.35fr) minmax(280px, 0.9fr);
+  gap: 18px;
+  padding: 18px;
+  border: 1px solid rgba(124, 242, 255, 0.18);
+  background:
+    radial-gradient(circle at top left, rgba(124, 242, 255, 0.16), transparent 32%),
+    radial-gradient(circle at 84% 20%, rgba(247, 130, 194, 0.16), transparent 26%),
+    linear-gradient(180deg, rgba(53, 35, 73, 0.98), rgba(22, 18, 36, 0.98));
+}
+
+.mission-control-openclaw-marquee-copy {
+  display: grid;
+  gap: 12px;
+}
+
+.mission-control-openclaw-marquee-top {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.mission-control-openclaw-marquee-top strong {
+  font-family: "Press Start 2P", monospace;
+  font-size: 0.76rem;
+  line-height: 1.7;
+}
+
+.mission-control-openclaw-scoreboard {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+}
+
+.mission-control-openclaw-score,
+.mission-control-openclaw-signal {
+  display: grid;
+  gap: 8px;
+  padding: 14px;
+  border: 1px solid rgba(124, 242, 255, 0.16);
+  background: rgba(10, 9, 18, 0.24);
+}
+
+.mission-control-openclaw-score span,
+.mission-control-openclaw-signal span {
+  color: rgba(255, 244, 234, 0.66);
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  font-size: 0.72rem;
+}
+
+.mission-control-openclaw-score strong,
+.mission-control-openclaw-signal strong {
+  font-family: "Press Start 2P", monospace;
+  font-size: 0.82rem;
+  line-height: 1.7;
+}
+
+.mission-control-openclaw-score p {
+  margin: 0;
+  color: rgba(255, 244, 234, 0.74);
+  line-height: 1.6;
+}
+
+.mission-control-openclaw-panel-grid {
+  margin-top: 2px;
+}
+
+.mission-control-openclaw-card {
+  padding: 16px;
+  display: grid;
+  gap: 12px;
+}
+
+.mission-control-openclaw-signal-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+}
+
+@media (max-width: 1320px) {
+  .mission-control-overview-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 1180px) {
+  .mission-control-overview-grid,
+  .mission-control-roster-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 960px) {
+  .mission-control-panel-grid,
+  .mission-control-provenance-grid,
+  .mission-control-mini-board,
+  .mission-control-overview-grid,
+  .mission-control-roster-grid,
+  .mission-control-detail-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .mission-control-shell {
+    gap: 12px;
+  }
+
+  .mission-control-metric-card,
+  .mission-control-spotlight-card,
+  .mission-control-provenance-card,
+  .mission-control-mini-column,
+  .mission-control-agent-card {
+    padding: 12px;
+  }
+
+  .mission-control-list-row,
+  .mission-control-attention-item,
+  .mission-control-activity-item {
+    padding: 9px 10px;
+  }
+
+  .mission-control-openclaw-hero-grid,
+  .mission-control-openclaw-brand-panel,
+  .mission-control-openclaw-marquee,
+  .mission-control-openclaw-scoreboard,
+  .mission-control-openclaw-signal-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .mission-control-openclaw-mark-frame {
+    width: 96px;
+    min-width: 96px;
+  }
+}

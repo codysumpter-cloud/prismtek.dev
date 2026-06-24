@@ -1,0 +1,797 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Sprite Sheet to GIF | Prismtek Tools</title>
+    <meta
+      name="description"
+      content="A Prismtek browser tool for converting pixel-art sprite sheets into animated GIFs with row, column, offset, delay, and scale controls."
+    />
+    <style>
+      :root {
+        color-scheme: dark;
+        --bg: #12091f;
+        --panel: rgba(28, 16, 52, 0.92);
+        --panel-strong: rgba(45, 26, 78, 0.96);
+        --text: #fff8ff;
+        --muted: #cbbce8;
+        --accent: #7cf7d4;
+        --accent-2: #ffcb6b;
+        --danger: #ff7a96;
+        --line: rgba(255, 255, 255, 0.16);
+        --shadow: 0 24px 90px rgba(0, 0, 0, 0.28);
+        font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      }
+
+      * { box-sizing: border-box; }
+
+      body {
+        margin: 0;
+        min-height: 100vh;
+        background:
+          radial-gradient(circle at top left, rgba(124, 247, 212, 0.16), transparent 34rem),
+          radial-gradient(circle at bottom right, rgba(255, 203, 107, 0.14), transparent 30rem),
+          linear-gradient(180deg, #12091f 0%, #0a0614 100%);
+        color: var(--text);
+      }
+
+      a { color: inherit; }
+
+      .shell {
+        width: min(1220px, calc(100vw - 32px));
+        margin: 0 auto;
+        padding: 28px 0 64px;
+      }
+
+      .topbar {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 16px;
+        margin-bottom: 24px;
+      }
+
+      .brand {
+        display: inline-flex;
+        flex-direction: column;
+        gap: 4px;
+        text-decoration: none;
+      }
+
+      .brand span, .muted { color: var(--muted); }
+
+      .actions, .button-row {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 10px;
+      }
+
+      .button, button, .file-label {
+        border: 1px solid var(--line);
+        border-radius: 999px;
+        background: rgba(255, 255, 255, 0.08);
+        color: var(--text);
+        cursor: pointer;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        font-weight: 850;
+        padding: 0.78rem 1rem;
+        text-decoration: none;
+        transition: transform 150ms ease, border-color 150ms ease, background 150ms ease;
+      }
+
+      .button:hover, button:hover, .file-label:hover {
+        transform: translateY(-1px);
+        border-color: rgba(124, 247, 212, 0.72);
+      }
+
+      button:disabled {
+        cursor: not-allowed;
+        opacity: 0.5;
+        transform: none;
+      }
+
+      .primary {
+        background: linear-gradient(135deg, var(--accent), #8ea7ff);
+        color: #130a24;
+      }
+
+      .hero, .panel {
+        border: 1px solid var(--line);
+        border-radius: 28px;
+        background: var(--panel);
+        box-shadow: var(--shadow);
+      }
+
+      .hero {
+        padding: clamp(24px, 4vw, 48px);
+        margin-bottom: 18px;
+      }
+
+      .eyebrow {
+        color: var(--accent);
+        font-size: 0.78rem;
+        font-weight: 950;
+        letter-spacing: 0.16em;
+        text-transform: uppercase;
+      }
+
+      h1 {
+        font-size: clamp(2.2rem, 7vw, 5rem);
+        line-height: 0.94;
+        margin: 12px 0 16px;
+        max-width: 900px;
+      }
+
+      h2, h3 { margin-top: 0; }
+
+      .hero-copy {
+        color: var(--muted);
+        font-size: 1.08rem;
+        line-height: 1.7;
+        max-width: 840px;
+      }
+
+      .chips {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 8px;
+        margin-top: 18px;
+      }
+
+      .chip {
+        border: 1px solid var(--line);
+        border-radius: 999px;
+        color: var(--muted);
+        padding: 0.38rem 0.72rem;
+      }
+
+      .grid {
+        display: grid;
+        grid-template-columns: minmax(300px, 410px) minmax(0, 1fr);
+        gap: 18px;
+        align-items: start;
+      }
+
+      .panel { padding: 22px; }
+
+      .controls {
+        display: grid;
+        gap: 14px;
+      }
+
+      label {
+        display: grid;
+        gap: 7px;
+        color: var(--muted);
+        font-size: 0.92rem;
+        font-weight: 800;
+      }
+
+      input, select {
+        width: 100%;
+        border: 1px solid var(--line);
+        border-radius: 16px;
+        background: rgba(0, 0, 0, 0.28);
+        color: var(--text);
+        font: inherit;
+        padding: 0.82rem 0.9rem;
+      }
+
+      input[type="file"] { display: none; }
+
+      input[type="color"] {
+        height: 48px;
+        padding: 0.2rem;
+      }
+
+      .two-col, .four-col {
+        display: grid;
+        gap: 10px;
+      }
+
+      .two-col { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .four-col { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+
+      .status {
+        border: 1px solid var(--line);
+        border-radius: 18px;
+        background: rgba(0, 0, 0, 0.24);
+        color: var(--muted);
+        margin-top: 14px;
+        min-height: 86px;
+        padding: 12px;
+        white-space: pre-wrap;
+      }
+
+      .status.good { border-color: rgba(124, 247, 212, 0.65); color: var(--accent); }
+      .status.bad { border-color: rgba(255, 122, 150, 0.72); color: var(--danger); }
+
+      .output-grid {
+        display: grid;
+        gap: 18px;
+      }
+
+      .preview-panel {
+        border: 1px solid var(--line);
+        border-radius: 22px;
+        background:
+          linear-gradient(45deg, rgba(255,255,255,0.04) 25%, transparent 25%),
+          linear-gradient(-45deg, rgba(255,255,255,0.04) 25%, transparent 25%),
+          linear-gradient(45deg, transparent 75%, rgba(255,255,255,0.04) 75%),
+          linear-gradient(-45deg, transparent 75%, rgba(255,255,255,0.04) 75%);
+        background-size: 20px 20px;
+        background-position: 0 0, 0 10px, 10px -10px, -10px 0;
+        overflow: auto;
+        padding: 14px;
+      }
+
+      canvas, img {
+        image-rendering: pixelated;
+      }
+
+      #sheetPreview {
+        display: block;
+        max-width: 100%;
+      }
+
+      .gif-card {
+        display: grid;
+        gap: 14px;
+        grid-template-columns: 220px minmax(0, 1fr);
+        align-items: center;
+      }
+
+      .generated-box {
+        align-items: center;
+        background: rgba(0, 0, 0, 0.24);
+        border: 1px solid var(--line);
+        border-radius: 20px;
+        display: flex;
+        justify-content: center;
+        min-height: 180px;
+        overflow: auto;
+        padding: 12px;
+      }
+
+      #gifPreview { max-width: 100%; }
+
+      .frames {
+        display: grid;
+        gap: 10px;
+        grid-template-columns: repeat(auto-fill, minmax(86px, 1fr));
+      }
+
+      .frame-card {
+        border: 1px solid var(--line);
+        border-radius: 16px;
+        background: rgba(0, 0, 0, 0.24);
+        display: grid;
+        gap: 8px;
+        padding: 10px;
+        place-items: center;
+      }
+
+      .frame-card canvas {
+        max-width: 100%;
+        background: rgba(255,255,255,0.05);
+      }
+
+      .small { font-size: 0.82rem; color: var(--muted); }
+
+      @media (max-width: 960px) {
+        .grid, .gif-card { grid-template-columns: 1fr; }
+        .four-col { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      }
+    </style>
+  </head>
+  <body>
+    <div class="shell">
+      <header class="topbar">
+        <a class="brand" href="/">
+          <strong>Prismtek</strong>
+          <span>Pixel tool bench</span>
+        </a>
+        <nav class="actions" aria-label="Tool links">
+          <a class="button" href="/arcade-games/">Arcade</a>
+          <a class="button" href="/projects/">Projects</a>
+          <a class="button primary" href="/prism-agent/">Buddy Chat</a>
+        </nav>
+      </header>
+
+      <main>
+        <section class="hero">
+          <span class="eyebrow">Sprite Sheet to GIF</span>
+          <h1>Turn Buddy sheets into clean pixel GIFs.</h1>
+          <p class="hero-copy">
+            Upload a sprite sheet, set rows and columns, trim offsets, choose frame delay and scale, then export an animated GIF right in the browser. Built for Prismtek pixel-art workflows with no server upload.
+          </p>
+          <div class="chips">
+            <span class="chip">Local browser processing</span>
+            <span class="chip">Rows + columns</span>
+            <span class="chip">Offset trimming</span>
+            <span class="chip">Pixelated preview</span>
+            <span class="chip">GIF download</span>
+          </div>
+        </section>
+
+        <section class="grid">
+          <aside class="panel">
+            <h2>Controls</h2>
+            <div class="controls">
+              <label class="file-label" for="fileInput">Upload sprite sheet</label>
+              <input id="fileInput" type="file" accept="image/png,image/jpeg,image/webp,image/gif" />
+
+              <div class="two-col">
+                <label>Rows<input id="rows" type="number" min="1" max="64" value="1" /></label>
+                <label>Columns<input id="columns" type="number" min="1" max="64" value="4" /></label>
+              </div>
+
+              <div class="two-col">
+                <label>Frame delay ms<input id="delay" type="number" min="10" max="5000" step="10" value="120" /></label>
+                <label>Scale<input id="scale" type="number" min="1" max="12" value="4" /></label>
+              </div>
+
+              <div class="two-col">
+                <label>Start frame<input id="startFrame" type="number" min="1" value="1" /></label>
+                <label>End frame<input id="endFrame" type="number" min="1" value="0" /></label>
+              </div>
+
+              <div>
+                <div class="small">Offsets trim the outer sheet before frame slicing.</div>
+                <div class="four-col">
+                  <label>Top<input id="offsetTop" type="number" min="0" value="0" /></label>
+                  <label>Bottom<input id="offsetBottom" type="number" min="0" value="0" /></label>
+                  <label>Left<input id="offsetLeft" type="number" min="0" value="0" /></label>
+                  <label>Right<input id="offsetRight" type="number" min="0" value="0" /></label>
+                </div>
+              </div>
+
+              <div class="two-col">
+                <label>Background<input id="background" type="color" value="#000000" /></label>
+                <label>Alpha handling
+                  <select id="alphaMode">
+                    <option value="keep">Keep alpha where possible</option>
+                    <option value="fill">Fill transparent pixels</option>
+                  </select>
+                </label>
+              </div>
+
+              <div class="button-row">
+                <button id="extract" class="primary" type="button" disabled>Extract frames</button>
+                <button id="generate" type="button" disabled>Generate GIF</button>
+                <a id="download" class="button" href="#" download="prismtek-spritesheet.gif" aria-disabled="true">Download GIF</a>
+              </div>
+            </div>
+            <div id="status" class="status">Upload a sprite sheet to begin.</div>
+          </aside>
+
+          <section class="output-grid">
+            <article class="panel">
+              <h2>Sprite sheet preview</h2>
+              <div class="preview-panel"><canvas id="sheetPreview"></canvas></div>
+            </article>
+
+            <article class="panel gif-card">
+              <div class="generated-box"><img id="gifPreview" alt="Generated GIF preview" /></div>
+              <div>
+                <h2>Generated GIF</h2>
+                <p class="muted">GIFs are encoded locally with a compact indexed-palette encoder. Pixel art with fewer colors will look best.</p>
+                <p id="gifMeta" class="small">No GIF generated yet.</p>
+              </div>
+            </article>
+
+            <article class="panel">
+              <h2>Extracted frames</h2>
+              <div id="frames" class="frames"></div>
+            </article>
+          </section>
+        </section>
+      </main>
+    </div>
+
+    <script type="module">
+      const $ = (selector) => document.querySelector(selector);
+      const controls = {
+        file: $("#fileInput"),
+        rows: $("#rows"),
+        columns: $("#columns"),
+        delay: $("#delay"),
+        scale: $("#scale"),
+        startFrame: $("#startFrame"),
+        endFrame: $("#endFrame"),
+        offsetTop: $("#offsetTop"),
+        offsetBottom: $("#offsetBottom"),
+        offsetLeft: $("#offsetLeft"),
+        offsetRight: $("#offsetRight"),
+        background: $("#background"),
+        alphaMode: $("#alphaMode"),
+        extract: $("#extract"),
+        generate: $("#generate"),
+        download: $("#download"),
+        status: $("#status"),
+        gifMeta: $("#gifMeta")
+      };
+      const sheetPreview = $("#sheetPreview");
+      const sheetCtx = sheetPreview.getContext("2d", { willReadFrequently: true });
+      const framesEl = $("#frames");
+      const gifPreview = $("#gifPreview");
+      const state = { image: null, frames: [], gifUrl: null };
+
+      function setStatus(message, type = "") {
+        controls.status.className = `status ${type}`.trim();
+        controls.status.textContent = message;
+      }
+
+      function numberValue(input, fallback) {
+        const value = Number.parseInt(input.value, 10);
+        return Number.isFinite(value) ? value : fallback;
+      }
+
+      function revokeGif() {
+        if (state.gifUrl) URL.revokeObjectURL(state.gifUrl);
+        state.gifUrl = null;
+        controls.download.href = "#";
+        controls.download.setAttribute("aria-disabled", "true");
+        gifPreview.removeAttribute("src");
+        controls.gifMeta.textContent = "No GIF generated yet.";
+      }
+
+      async function loadImage(file) {
+        const url = URL.createObjectURL(file);
+        try {
+          const image = new Image();
+          image.decoding = "async";
+          image.src = url;
+          await image.decode();
+          return image;
+        } finally {
+          URL.revokeObjectURL(url);
+        }
+      }
+
+      function drawSheetPreview() {
+        if (!state.image) return;
+        sheetPreview.width = state.image.naturalWidth;
+        sheetPreview.height = state.image.naturalHeight;
+        sheetCtx.imageSmoothingEnabled = false;
+        sheetCtx.clearRect(0, 0, sheetPreview.width, sheetPreview.height);
+        sheetCtx.drawImage(state.image, 0, 0);
+
+        const rows = numberValue(controls.rows, 1);
+        const columns = numberValue(controls.columns, 1);
+        const left = numberValue(controls.offsetLeft, 0);
+        const top = numberValue(controls.offsetTop, 0);
+        const right = numberValue(controls.offsetRight, 0);
+        const bottom = numberValue(controls.offsetBottom, 0);
+        const usableWidth = state.image.naturalWidth - left - right;
+        const usableHeight = state.image.naturalHeight - top - bottom;
+        const frameWidth = usableWidth / columns;
+        const frameHeight = usableHeight / rows;
+
+        sheetCtx.strokeStyle = "rgba(124,247,212,0.92)";
+        sheetCtx.lineWidth = Math.max(1, Math.floor(Math.min(frameWidth, frameHeight) / 32));
+        for (let row = 0; row < rows; row += 1) {
+          for (let column = 0; column < columns; column += 1) {
+            sheetCtx.strokeRect(left + column * frameWidth, top + row * frameHeight, frameWidth, frameHeight);
+          }
+        }
+      }
+
+      function extractFrames() {
+        if (!state.image) throw new Error("Upload a sprite sheet first.");
+        revokeGif();
+        const rows = Math.max(1, numberValue(controls.rows, 1));
+        const columns = Math.max(1, numberValue(controls.columns, 1));
+        const scale = Math.max(1, numberValue(controls.scale, 1));
+        const left = Math.max(0, numberValue(controls.offsetLeft, 0));
+        const top = Math.max(0, numberValue(controls.offsetTop, 0));
+        const right = Math.max(0, numberValue(controls.offsetRight, 0));
+        const bottom = Math.max(0, numberValue(controls.offsetBottom, 0));
+        const usableWidth = state.image.naturalWidth - left - right;
+        const usableHeight = state.image.naturalHeight - top - bottom;
+        if (usableWidth <= 0 || usableHeight <= 0) throw new Error("Offsets are larger than the sheet dimensions.");
+        if (usableWidth % columns !== 0 || usableHeight % rows !== 0) {
+          throw new Error(`Usable sheet area must divide evenly by rows and columns. Usable: ${usableWidth}×${usableHeight}.`);
+        }
+        const sourceWidth = usableWidth / columns;
+        const sourceHeight = usableHeight / rows;
+        const totalFrames = rows * columns;
+        const start = Math.max(1, numberValue(controls.startFrame, 1));
+        const endInput = numberValue(controls.endFrame, 0);
+        const end = endInput > 0 ? Math.min(endInput, totalFrames) : totalFrames;
+        if (start > end) throw new Error("Start frame must be before end frame.");
+
+        framesEl.textContent = "";
+        state.frames = [];
+        for (let frameIndex = start - 1; frameIndex < end; frameIndex += 1) {
+          const row = Math.floor(frameIndex / columns);
+          const column = frameIndex % columns;
+          const canvas = document.createElement("canvas");
+          canvas.width = sourceWidth * scale;
+          canvas.height = sourceHeight * scale;
+          const ctx = canvas.getContext("2d", { willReadFrequently: true });
+          ctx.imageSmoothingEnabled = false;
+          if (controls.alphaMode.value === "fill") {
+            ctx.fillStyle = controls.background.value;
+            ctx.fillRect(0, 0, canvas.width, canvas.height);
+          }
+          ctx.drawImage(
+            state.image,
+            left + column * sourceWidth,
+            top + row * sourceHeight,
+            sourceWidth,
+            sourceHeight,
+            0,
+            0,
+            canvas.width,
+            canvas.height
+          );
+          state.frames.push(canvas);
+
+          const card = document.createElement("div");
+          card.className = "frame-card";
+          card.append(canvas.cloneNode(true));
+          card.querySelector("canvas").getContext("2d").drawImage(canvas, 0, 0);
+          const label = document.createElement("div");
+          label.className = "small";
+          label.textContent = `Frame ${frameIndex + 1}`;
+          card.append(label);
+          framesEl.append(card);
+        }
+
+        drawSheetPreview();
+        controls.generate.disabled = false;
+        setStatus(`Extracted ${state.frames.length} frame(s) at ${sourceWidth}×${sourceHeight}, scaled to ${sourceWidth * scale}×${sourceHeight * scale}.`, "good");
+      }
+
+      function hexToRgb(hex) {
+        const clean = hex.replace("#", "");
+        const value = Number.parseInt(clean, 16);
+        return [(value >> 16) & 255, (value >> 8) & 255, value & 255];
+      }
+
+      function buildPalette(frames) {
+        const exact = new Map();
+        const buckets = new Map();
+        const fill = hexToRgb(controls.background.value);
+        let exactPossible = true;
+
+        for (const canvas of frames) {
+          const data = canvas.getContext("2d", { willReadFrequently: true }).getImageData(0, 0, canvas.width, canvas.height).data;
+          for (let i = 0; i < data.length; i += 4) {
+            const alpha = data[i + 3];
+            const r = alpha < 128 ? fill[0] : data[i];
+            const g = alpha < 128 ? fill[1] : data[i + 1];
+            const b = alpha < 128 ? fill[2] : data[i + 2];
+            const key = `${r},${g},${b}`;
+            if (exactPossible) {
+              exact.set(key, [r, g, b]);
+              if (exact.size > 256) exactPossible = false;
+            }
+            const bucket = `${r >> 5},${g >> 5},${b >> 6}`;
+            const item = buckets.get(bucket) || { r: 0, g: 0, b: 0, count: 0 };
+            item.r += r; item.g += g; item.b += b; item.count += 1;
+            buckets.set(bucket, item);
+          }
+        }
+
+        let palette;
+        let mode;
+        if (exactPossible) {
+          palette = [...exact.values()];
+          mode = "exact";
+        } else {
+          palette = [...buckets.values()].slice(0, 256).map((item) => [
+            Math.round(item.r / item.count),
+            Math.round(item.g / item.count),
+            Math.round(item.b / item.count)
+          ]);
+          mode = "bucket";
+        }
+        if (palette.length < 2) palette.push([0, 0, 0]);
+        const colorTableSize = Math.min(256, 2 ** Math.ceil(Math.log2(palette.length)));
+        while (palette.length < colorTableSize) palette.push([0, 0, 0]);
+        return { palette, colorTableSize, mode };
+      }
+
+      function colorDistance(a, b) {
+        const dr = a[0] - b[0];
+        const dg = a[1] - b[1];
+        const db = a[2] - b[2];
+        return dr * dr + dg * dg + db * db;
+      }
+
+      function indexFrame(canvas, paletteInfo) {
+        const ctx = canvas.getContext("2d", { willReadFrequently: true });
+        const data = ctx.getImageData(0, 0, canvas.width, canvas.height).data;
+        const fill = hexToRgb(controls.background.value);
+        const exactLookup = new Map();
+        paletteInfo.palette.forEach((rgb, index) => exactLookup.set(rgb.join(","), index));
+        const bucketLookup = new Map();
+        paletteInfo.palette.forEach((rgb, index) => bucketLookup.set(`${rgb[0] >> 5},${rgb[1] >> 5},${rgb[2] >> 6}`, index));
+        const indices = new Uint8Array(canvas.width * canvas.height);
+
+        for (let i = 0, p = 0; i < data.length; i += 4, p += 1) {
+          const alpha = data[i + 3];
+          const rgb = alpha < 128 ? fill : [data[i], data[i + 1], data[i + 2]];
+          let index = exactLookup.get(rgb.join(","));
+          if (index === undefined) index = bucketLookup.get(`${rgb[0] >> 5},${rgb[1] >> 5},${rgb[2] >> 6}`);
+          if (index === undefined) {
+            let best = 0;
+            let bestDistance = Infinity;
+            for (let paletteIndex = 0; paletteIndex < paletteInfo.palette.length; paletteIndex += 1) {
+              const distance = colorDistance(rgb, paletteInfo.palette[paletteIndex]);
+              if (distance < bestDistance) { best = paletteIndex; bestDistance = distance; }
+            }
+            index = best;
+          }
+          indices[p] = index;
+        }
+        return indices;
+      }
+
+      function pushWord(bytes, value) {
+        bytes.push(value & 255, (value >> 8) & 255);
+      }
+
+      function pushAscii(bytes, text) {
+        for (let i = 0; i < text.length; i += 1) bytes.push(text.charCodeAt(i));
+      }
+
+      function lzwEncode(indices, minCodeSize) {
+        const clearCode = 1 << minCodeSize;
+        const endCode = clearCode + 1;
+        let codeSize = minCodeSize + 1;
+        let nextCode = endCode + 1;
+        let dict = new Map();
+        const output = [];
+        let bitBuffer = 0;
+        let bitCount = 0;
+
+        function resetDict() {
+          dict = new Map();
+          for (let i = 0; i < clearCode; i += 1) dict.set(String(i), i);
+          codeSize = minCodeSize + 1;
+          nextCode = endCode + 1;
+        }
+
+        function writeCode(code) {
+          bitBuffer |= code << bitCount;
+          bitCount += codeSize;
+          while (bitCount >= 8) {
+            output.push(bitBuffer & 255);
+            bitBuffer >>= 8;
+            bitCount -= 8;
+          }
+        }
+
+        resetDict();
+        writeCode(clearCode);
+        let phrase = String(indices[0] ?? 0);
+        for (let i = 1; i < indices.length; i += 1) {
+          const current = String(indices[i]);
+          const combo = `${phrase},${current}`;
+          if (dict.has(combo)) {
+            phrase = combo;
+          } else {
+            writeCode(dict.get(phrase));
+            if (nextCode < 4096) {
+              dict.set(combo, nextCode);
+              nextCode += 1;
+              if (nextCode === 1 << codeSize && codeSize < 12) codeSize += 1;
+            } else {
+              writeCode(clearCode);
+              resetDict();
+            }
+            phrase = current;
+          }
+        }
+        writeCode(dict.get(phrase));
+        writeCode(endCode);
+        if (bitCount > 0) output.push(bitBuffer & 255);
+        return output;
+      }
+
+      function pushSubBlocks(bytes, data) {
+        for (let i = 0; i < data.length; i += 255) {
+          const chunk = data.slice(i, i + 255);
+          bytes.push(chunk.length, ...chunk);
+        }
+        bytes.push(0);
+      }
+
+      function encodeGif(frames, delayMs) {
+        if (!frames.length) throw new Error("Extract frames before generating a GIF.");
+        const width = frames[0].width;
+        const height = frames[0].height;
+        if (width > 1024 || height > 1024) throw new Error("GIF frame size is too large. Lower the scale or crop the sheet.");
+        const paletteInfo = buildPalette(frames);
+        const paletteSizeCode = Math.max(0, Math.round(Math.log2(paletteInfo.colorTableSize)) - 1);
+        const minCodeSize = Math.max(2, Math.ceil(Math.log2(paletteInfo.colorTableSize)));
+        const delayCs = Math.max(1, Math.round(delayMs / 10));
+        const bytes = [];
+
+        pushAscii(bytes, "GIF89a");
+        pushWord(bytes, width);
+        pushWord(bytes, height);
+        bytes.push(0x80 | 0x70 | paletteSizeCode, 0, 0);
+        for (const rgb of paletteInfo.palette) bytes.push(rgb[0], rgb[1], rgb[2]);
+
+        bytes.push(0x21, 0xff, 0x0b);
+        pushAscii(bytes, "NETSCAPE2.0");
+        bytes.push(0x03, 0x01);
+        pushWord(bytes, 0);
+        bytes.push(0);
+
+        for (const canvas of frames) {
+          if (canvas.width !== width || canvas.height !== height) throw new Error("All frames must be the same size.");
+          bytes.push(0x21, 0xf9, 0x04, 0x00);
+          pushWord(bytes, delayCs);
+          bytes.push(0x00, 0x00);
+          bytes.push(0x2c);
+          pushWord(bytes, 0);
+          pushWord(bytes, 0);
+          pushWord(bytes, width);
+          pushWord(bytes, height);
+          bytes.push(0x00);
+          bytes.push(minCodeSize);
+          pushSubBlocks(bytes, lzwEncode(indexFrame(canvas, paletteInfo), minCodeSize));
+        }
+        bytes.push(0x3b);
+        return { blob: new Blob([new Uint8Array(bytes)], { type: "image/gif" }), paletteInfo };
+      }
+
+      async function handleUpload(event) {
+        const file = event.target.files?.[0];
+        if (!file) return;
+        revokeGif();
+        state.frames = [];
+        framesEl.textContent = "";
+        try {
+          state.image = await loadImage(file);
+          drawSheetPreview();
+          controls.extract.disabled = false;
+          controls.generate.disabled = true;
+          controls.endFrame.value = String(numberValue(controls.rows, 1) * numberValue(controls.columns, 1));
+          setStatus(`Loaded ${file.name}\nSheet size: ${state.image.naturalWidth}×${state.image.naturalHeight}`, "good");
+        } catch (error) {
+          state.image = null;
+          controls.extract.disabled = true;
+          controls.generate.disabled = true;
+          setStatus(error.message, "bad");
+        }
+      }
+
+      function generateGif() {
+        try {
+          if (!state.frames.length) extractFrames();
+          revokeGif();
+          const delayMs = Math.max(10, numberValue(controls.delay, 120));
+          const { blob, paletteInfo } = encodeGif(state.frames, delayMs);
+          state.gifUrl = URL.createObjectURL(blob);
+          gifPreview.src = state.gifUrl;
+          controls.download.href = state.gifUrl;
+          controls.download.removeAttribute("aria-disabled");
+          controls.gifMeta.textContent = `${state.frames.length} frames · ${state.frames[0].width}×${state.frames[0].height} · ${(blob.size / 1024).toFixed(1)} KB · ${paletteInfo.mode} palette (${paletteInfo.colorTableSize} colors)`;
+          setStatus("Generated GIF. Download is ready.", "good");
+        } catch (error) {
+          setStatus(error.message, "bad");
+        }
+      }
+
+      controls.file.addEventListener("change", handleUpload);
+      controls.extract.addEventListener("click", () => {
+        try { extractFrames(); } catch (error) { setStatus(error.message, "bad"); }
+      });
+      controls.generate.addEventListener("click", generateGif);
+      for (const input of [controls.rows, controls.columns, controls.offsetTop, controls.offsetBottom, controls.offsetLeft, controls.offsetRight]) {
+        input.addEventListener("input", () => {
+          if (state.image) drawSheetPreview();
+        });
+      }
+    </script>
+  </body>
+</html>
