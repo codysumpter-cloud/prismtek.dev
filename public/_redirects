@@ -1,0 +1,4 @@
+www.prismtek.dev/* https://prismtek.dev/:splat 301
+
+# Functions still take precedence for their explicit paths.
+/* /index.html 200
