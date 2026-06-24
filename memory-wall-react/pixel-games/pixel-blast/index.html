@@ -1,0 +1,187 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Pixel Blast</title>
+  <style>
+    body{margin:0;background:#0c1026;color:#fff;font-family:monospace;display:grid;place-items:center;min-height:100vh}
+    .wrap{display:grid;gap:10px;justify-items:center;padding:10px;max-width:96vw}
+    canvas{image-rendering:pixelated;border:3px solid #8aa0ff;background:#141a3a}
+    #board{width:min(92vw,360px);height:auto}
+    .tray{display:flex;gap:8px;flex-wrap:wrap;justify-content:center}
+    .piece{border:2px solid #5a6bd8;background:#11163a;touch-action:none;cursor:grab}
+    .piece:active{cursor:grabbing}
+    .row{display:flex;gap:12px;align-items:center;flex-wrap:wrap;justify-content:center}
+    button{background:#1b2458;color:#fff;border:1px solid #5e76ff;padding:8px 12px}
+  </style>
+</head>
+<body>
+<div class="wrap">
+  <h3>Pixel Blast</h3>
+  <canvas id="board" width="360" height="360" aria-label="Pixel Blast board"></canvas>
+  <div class="row"><span id="score">Score: 0</span><span id="best">Best: 0</span><button id="pause">Pause</button><button id="restart">Restart</button></div>
+  <div id="tray" class="tray"></div>
+  <div>Drag blocks onto the grid. Fill rows/cols to blast. No moves = game over.</div>
+</div>
+<script>
+    let _lastSubmitted = 0;
+    function submitScore(score){
+      try{
+        score = Number(score)||0;
+        if(score<=0) return;
+        if(score<=_lastSubmitted) return;
+        _lastSubmitted = score;
+        fetch("/wp-json/prismtek/v1/scores",{
+          method:"POST",
+          credentials:"include",
+          cache:"no-store",
+          headers:{"content-type":"application/json"},
+          body:JSON.stringify({game:"pixel-blast",score:score,name:(localStorage.getItem("pixel_player_name")||"Guest"),playerKey:(localStorage.getItem("pixel_player_key")||"")})
+        }).catch(()=>{});
+      }catch{}
+    }
+const B=10,CELL=36;
+const board=document.getElementById('board');const ctx=board.getContext('2d');
+const tray=document.getElementById('tray');
+const scoreEl=document.getElementById('score');const bestEl=document.getElementById('best');
+let grid, pieces, score, best=Number(localStorage.pixel_blast_best||0), over=false, paused=false;
+
+const SHAPES=[
+ [[1]], [[1,1]], [[1],[1]], [[1,1,1]], [[1],[1],[1]],
+ [[1,1],[1,1]], [[1,1,1],[0,1,0]], [[1,0],[1,0],[1,1]],
+ [[0,1],[0,1],[1,1]], [[1,1,1],[1,0,0]], [[1,1,1],[0,0,1]],
+ [[1,1,0],[0,1,1]], [[0,1,1],[1,1,0]], [[1,1,1,1]], [[1],[1],[1],[1]],
+ [[1,1,1],[1,1,1]], [[1,1,1],[1,0,1]], [[1,1],[1,0]], [[1,1],[0,1]]
+];
+const COLORS=['#71d0ff','#ff8fb8','#9bff8f','#ffe57a','#caa4ff','#ffb074'];
+
+function makeGrid(){return Array.from({length:B},()=>Array(B).fill(0));}
+function randShape(){const m=SHAPES[Math.floor(Math.random()*SHAPES.length)].map(r=>r.slice());return {m,c:COLORS[Math.floor(Math.random()*COLORS.length)],id:Math.random().toString(36).slice(2)};}
+function refill(){pieces=[randShape(),randShape(),randShape()];renderTray();}
+
+function draw(){
+  ctx.clearRect(0,0,360,360);
+  ctx.fillStyle='#101636';ctx.fillRect(0,0,360,360);
+  for(let y=0;y<B;y++)for(let x=0;x<B;x++){
+    ctx.strokeStyle='rgba(255,255,255,.10)';ctx.strokeRect(x*CELL,y*CELL,CELL,CELL);
+    if(grid[y][x]){ctx.fillStyle=grid[y][x];ctx.fillRect(x*CELL+3,y*CELL+3,CELL-6,CELL-6)}
+  }
+  if(paused&&!over){ctx.fillStyle='rgba(0,0,0,.55)';ctx.fillRect(70,146,220,70);ctx.fillStyle='#fff';ctx.fillText('Paused',144,186);} if(over){ctx.fillStyle='rgba(0,0,0,.62)';ctx.fillRect(40,140,280,86);ctx.fillStyle='#fff';ctx.fillText('No moves left!',130,178);ctx.fillText('Tap Restart',135,202)}
+}
+
+function renderTray(){
+  tray.innerHTML='';
+  pieces.forEach((p,idx)=>{
+    const cv=document.createElement('canvas');
+    cv.className='piece';cv.width=p.m[0].length*24;cv.height=p.m.length*24;cv.dataset.idx=idx;
+    const x=cv.getContext('2d');
+    for(let r=0;r<p.m.length;r++)for(let c=0;c<p.m[0].length;c++){
+      x.strokeStyle='rgba(255,255,255,.15)';x.strokeRect(c*24,r*24,24,24);
+      if(p.m[r][c]){x.fillStyle=p.c;x.fillRect(c*24+2,r*24+2,20,20)}
+    }
+    enableDrag(cv,p,idx);tray.appendChild(cv);
+  });
+}
+
+function canPlace(shape,gx,gy){
+  for(let r=0;r<shape.m.length;r++)for(let c=0;c<shape.m[0].length;c++)if(shape.m[r][c]){
+    const x=gx+c,y=gy+r;
+    if(x<0||y<0||x>=B||y>=B||grid[y][x])return false;
+  }
+  return true;
+}
+function place(shape,gx,gy){
+  let cells=0;
+  for(let r=0;r<shape.m.length;r++)for(let c=0;c<shape.m[0].length;c++)if(shape.m[r][c]){grid[gy+r][gx+c]=shape.c;cells++;}
+  score+=cells;
+  blastLines();
+}
+function blastLines(){
+  const rows=[],cols=[];
+  for(let y=0;y<B;y++) if(grid[y].every(Boolean)) rows.push(y);
+  for(let x=0;x<B;x++){let full=true;for(let y=0;y<B;y++) if(!grid[y][x]){full=false;break;} if(full) cols.push(x);}
+  if(rows.length||cols.length){
+    rows.forEach(y=>{for(let x=0;x<B;x++) grid[y][x]=0;});
+    cols.forEach(x=>{for(let y=0;y<B;y++) grid[y][x]=0;});
+    score += (rows.length+cols.length)*20;
+  }
+  if(score>best){best=score;localStorage.pixel_blast_best=best;submitScore(best);}
+  scoreEl.textContent='Score: '+score;bestEl.textContent='Best: '+best;
+}
+function hasAnyMove(){
+  for(const p of pieces){
+    for(let y=0;y<B;y++)for(let x=0;x<B;x++) if(canPlace(p,x,y)) return true;
+  }
+  return false;
+}
+
+function enableDrag(cv,piece,idx){
+  let dragging=false,ghost=null,pid=null,offX=0,offY=0,lastX=0,lastY=0;
+
+  const cleanup=()=>{ dragging=false; pid=null; if(ghost){ ghost.remove(); ghost=null; } };
+
+  const move=(e)=>{
+    if(!dragging||!ghost) return;
+    lastX=e.clientX; lastY=e.clientY;
+    ghost.style.left=(e.clientX-offX)+'px';
+    ghost.style.top=(e.clientY-offY)+'px';
+  };
+
+  const end=(e)=>{
+    if(!dragging) return;
+    const ex=(e && typeof e.clientX==='number') ? e.clientX : lastX;
+    const ey=(e && typeof e.clientY==='number') ? e.clientY : lastY;
+
+    // compute top-left from ghost visual position (not finger center)
+    const ghostLeft = ex - offX;
+    const ghostTop  = ey - offY;
+    cleanup();
+
+    const r=board.getBoundingClientRect();
+    const px = (ghostLeft - r.left) * (board.width / r.width);
+    const py = (ghostTop  - r.top)  * (board.height / r.height);
+    const gx = Math.floor(px / CELL);
+    const gy = Math.floor(py / CELL);
+
+    if(canPlace(piece,gx,gy)){
+      place(piece,gx,gy);
+      pieces.splice(idx,1);
+      if(!pieces.length) refill(); else renderTray();
+      if(!hasAnyMove()){over=true;}
+      draw();
+    }
+  };
+
+  const start=(e)=>{
+    if(over || paused || dragging) return;
+    e.preventDefault();
+    dragging=true; pid=e.pointerId;
+
+    const rect=cv.getBoundingClientRect();
+    offX = e.clientX - rect.left;
+    offY = e.clientY - rect.top;
+
+    ghost=cv.cloneNode(true);
+    ghost.style.position='fixed';
+    ghost.style.pointerEvents='none';
+    ghost.style.opacity='.85';
+    ghost.style.zIndex='9999';
+    document.body.appendChild(ghost);
+    move(e);
+    try{ cv.setPointerCapture(pid); }catch{}
+  };
+
+  cv.addEventListener('pointerdown',start,{passive:false});
+  window.addEventListener('pointermove',(e)=>{ if(pid===null||e.pointerId===pid) move(e); },{passive:true});
+  window.addEventListener('pointerup',(e)=>{ if(pid===null||e.pointerId===pid) end(e); },{passive:true});
+  window.addEventListener('pointercancel',(e)=>{ if(pid===null||e.pointerId===pid) cleanup(); },{passive:true});
+  window.addEventListener('blur',cleanup,{passive:true});
+}
+
+function restart(){grid=makeGrid();score=0;over=false;paused=false;scoreEl.textContent='Score: 0';bestEl.textContent='Best: '+best;refill();draw(); if(window.pause) pause.textContent='Pause';}
+document.getElementById('pause').onclick=()=>{if(over)return;paused=!paused;pause.textContent=paused?'Resume':'Pause';draw();};
+document.getElementById('restart').onclick=restart;bestEl.textContent='Best: '+best;submitScore(best);restart();
+</script>
+<script src="/memory-wall-react/pixel-games/shared/platform.js"></script>
+</body></html>
