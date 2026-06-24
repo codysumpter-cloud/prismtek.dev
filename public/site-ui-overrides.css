@@ -1,0 +1,84 @@
+:root {
+  --site-pixel-font: "Press Start 2P", ui-monospace, monospace;
+  --site-pixel-ink: #ffffff;
+  --site-pixel-outline: -1px -1px 0 #050505, 1px -1px 0 #050505, -1px 1px 0 #050505, 1px 1px 0 #050505, 2px 2px 0 rgba(0, 0, 0, 0.55);
+  --site-pixel-body-size: 0.72rem;
+  --site-pixel-button-size: 0.68rem;
+  --site-pixel-small-size: 0.62rem;
+  --site-panel-bg: rgba(18, 20, 34, 0.92);
+  --site-button-top: #b87836;
+  --site-button-mid: #7d4829;
+  --site-button-bottom: #3b1c19;
+}
+
+body,
+button,
+input,
+select,
+textarea,
+a,
+.app-shell,
+.app-shell * {
+  color: var(--site-pixel-ink) !important;
+  font-family: var(--site-pixel-font) !important;
+  text-shadow: var(--site-pixel-outline) !important;
+  letter-spacing: 0;
+}
+
+body,
+.body-copy,
+.section-body,
+.hero-copy,
+.bullet-list,
+.status-chip,
+.pill-link,
+.nav-link,
+.button { font-size: var(--site-pixel-body-size) !important; line-height: 1.65; }
+h1 { font-size: clamp(2rem, 5vw, 4.4rem) !important; line-height: 1.05 !important; }
+h2, .section-title { font-size: clamp(1.25rem, 2.6vw, 2.2rem) !important; line-height: 1.18 !important; }
+h3 { font-size: clamp(0.98rem, 1.5vw, 1.35rem) !important; line-height: 1.25 !important; }
+
+.panel,.hero,.hero-card,.highlight-card,.download-guide-card,.game-card,.prismcade-card,.prismcade-shell,.prismcade-nav,.site-footer {
+  background: var(--site-panel-bg) !important;
+  border: 3px solid #050505 !important;
+  border-radius: 0 !important;
+  box-shadow: inset 0 0 0 2px rgba(255,255,255,.2), 6px 6px 0 rgba(0,0,0,.5) !important;
+}
+
+.site-header {
+  background: rgba(15,17,30,.96) !important;
+  border-bottom: 3px solid #050505 !important;
+  box-shadow: 0 5px 0 rgba(0,0,0,.5) !important;
+}
+.site-header .header-inner { gap: 0.9rem; }
+.nav, .header-actions { align-items: center; gap: 0.5rem; }
+
+.nav-link,.header-actions .button,.mobile-nav-toggle,.button,.pill-link {
+  align-items: center;
+  background: linear-gradient(180deg,var(--site-button-top),var(--site-button-mid) 62%,var(--site-button-bottom)) !important;
+  border: 3px solid #050505 !important;
+  border-radius: 0 !important;
+  box-shadow: inset 0 2px 0 rgba(255,231,170,.45), inset 0 -3px 0 rgba(0,0,0,.35), 4px 4px 0 rgba(0,0,0,.45) !important;
+  display: inline-flex;
+  font-size: var(--site-pixel-button-size) !important;
+  justify-content: center;
+  line-height: 1 !important;
+  min-height: 40px;
+  padding: 0.58rem 0.78rem !important;
+  text-decoration: none;
+  white-space: nowrap;
+}
+.nav-link:hover,.header-actions .button:hover,.mobile-nav-toggle:hover,.button:hover,.pill-link:hover {
+  transform: translate(1px,1px);
+  box-shadow: inset 0 2px 0 rgba(255,231,170,.45), inset 0 -3px 0 rgba(0,0,0,.35), 2px 2px 0 rgba(0,0,0,.55) !important;
+}
+.header-actions a[href="/my-account/"] { display: inline-flex !important; }
+.header-actions .button.primary { background: linear-gradient(180deg,#35d8f2,#1684bb 68%,#0b416e) !important; }
+
+.nav a[href="/prism-agent/"] { font-size: 0 !important; }
+.nav a[href="/prism-agent/"]::after { content: "Buddy"; font-size: var(--site-pixel-button-size) !important; line-height: 1 !important; }
+.site-footer, .site-footer * { font-size: var(--site-pixel-small-size) !important; line-height: 1.55 !important; }
+.footer-title { font-size: 0.78rem !important; }
+.prismcade-hub { font-size: var(--site-pixel-body-size); }
+canvas, img, .pixel-thumb, .swatch, .chip { image-rendering: pixelated; image-rendering: crisp-edges; }
+@media (max-width: 860px) { .header-actions { width: 100%; justify-content: flex-start; flex-wrap: wrap; } .nav a[href="/prism-agent/"]::after { font-size: var(--site-pixel-button-size) !important; } }

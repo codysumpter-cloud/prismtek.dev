@@ -1,0 +1,436 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Buddy WebUI | Prismtek</title>
+    <meta
+      name="description"
+      content="Private account-scoped BeMore Buddy chat for Prismtek members."
+    />
+    <style>
+      :root {
+        color-scheme: dark;
+        font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+        --bg: #07110f;
+        --panel: rgba(12, 24, 21, 0.86);
+        --panel-strong: rgba(18, 38, 33, 0.94);
+        --line: rgba(169, 255, 218, 0.18);
+        --text: #effff8;
+        --muted: #aec8bf;
+        --accent: #8dffd1;
+        --accent-2: #b3e7ff;
+        --danger: #ffb4a8;
+      }
+
+      * { box-sizing: border-box; }
+      body {
+        margin: 0;
+        min-height: 100vh;
+        background:
+          radial-gradient(circle at top left, rgba(98, 255, 180, 0.16), transparent 32rem),
+          radial-gradient(circle at bottom right, rgba(95, 153, 255, 0.16), transparent 32rem),
+          var(--bg);
+        color: var(--text);
+      }
+      button, input, textarea { font: inherit; }
+      a { color: inherit; }
+      .shell {
+        width: min(1180px, calc(100% - 28px));
+        margin: 0 auto;
+        padding: 24px 0 44px;
+      }
+      .topbar {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 16px;
+        margin-bottom: 20px;
+      }
+      .brand {
+        font-weight: 900;
+        letter-spacing: -0.04em;
+        text-decoration: none;
+        color: var(--accent);
+        font-size: 1.2rem;
+      }
+      .nav-actions { display: flex; gap: 10px; flex-wrap: wrap; }
+      .button {
+        min-height: 42px;
+        padding: 0 16px;
+        border-radius: 999px;
+        border: 1px solid var(--line);
+        color: var(--text);
+        background: rgba(255, 255, 255, 0.07);
+        text-decoration: none;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        font-weight: 800;
+        cursor: pointer;
+      }
+      .button.primary {
+        color: #04110c;
+        background: linear-gradient(135deg, var(--accent), var(--accent-2));
+      }
+      .button:disabled { opacity: 0.55; cursor: not-allowed; }
+      .layout {
+        display: grid;
+        grid-template-columns: 310px minmax(0, 1fr) 300px;
+        gap: 16px;
+        min-height: calc(100vh - 112px);
+      }
+      .panel {
+        border: 1px solid var(--line);
+        background: var(--panel);
+        border-radius: 24px;
+        box-shadow: 0 24px 80px rgba(0, 0, 0, 0.26);
+        backdrop-filter: blur(18px);
+        overflow: hidden;
+      }
+      .panel-pad { padding: 18px; }
+      .eyebrow {
+        display: inline-flex;
+        color: var(--accent);
+        text-transform: uppercase;
+        letter-spacing: 0.14em;
+        font-size: 0.75rem;
+        font-weight: 900;
+        margin-bottom: 8px;
+      }
+      h1, h2, h3 { margin: 0; }
+      h1 { font-size: clamp(2.2rem, 6vw, 4.7rem); line-height: 0.95; letter-spacing: -0.07em; }
+      h2 { font-size: 1.15rem; }
+      p { color: var(--muted); line-height: 1.65; }
+      .status {
+        border: 1px solid var(--line);
+        border-radius: 16px;
+        padding: 12px;
+        color: var(--muted);
+        background: rgba(255, 255, 255, 0.05);
+        margin-top: 14px;
+      }
+      .status.error { color: var(--danger); border-color: rgba(255, 180, 168, 0.3); }
+      label { display: block; color: var(--muted); font-weight: 750; margin: 12px 0 6px; }
+      input, textarea {
+        width: 100%;
+        color: var(--text);
+        border: 1px solid var(--line);
+        border-radius: 14px;
+        background: rgba(0, 0, 0, 0.22);
+        padding: 12px;
+        outline: none;
+      }
+      textarea { resize: vertical; min-height: 84px; }
+      .stack { display: grid; gap: 12px; }
+      .chat-panel {
+        display: grid;
+        grid-template-rows: auto minmax(0, 1fr) auto;
+      }
+      .chat-header {
+        padding: 18px;
+        border-bottom: 1px solid var(--line);
+        background: var(--panel-strong);
+        display: flex;
+        justify-content: space-between;
+        gap: 12px;
+        align-items: start;
+      }
+      .messages {
+        padding: 18px;
+        overflow-y: auto;
+        min-height: 420px;
+      }
+      .message {
+        max-width: 78%;
+        margin-bottom: 12px;
+        border: 1px solid var(--line);
+        border-radius: 18px;
+        padding: 12px 14px;
+        background: rgba(255, 255, 255, 0.06);
+        white-space: pre-wrap;
+        line-height: 1.55;
+      }
+      .message.user {
+        margin-left: auto;
+        color: #04110c;
+        background: linear-gradient(135deg, var(--accent), var(--accent-2));
+      }
+      .message.assistant { margin-right: auto; }
+      .message .meta { display: block; font-size: 0.72rem; opacity: 0.68; margin-bottom: 4px; font-weight: 800; }
+      .composer {
+        padding: 14px;
+        border-top: 1px solid var(--line);
+        background: var(--panel-strong);
+        display: grid;
+        gap: 10px;
+      }
+      .composer-row { display: flex; gap: 10px; align-items: end; }
+      .composer textarea { min-height: 54px; max-height: 180px; }
+      .card {
+        border: 1px solid var(--line);
+        background: rgba(255, 255, 255, 0.055);
+        border-radius: 18px;
+        padding: 14px;
+      }
+      .locked {
+        max-width: 780px;
+        margin: 64px auto;
+      }
+      .hidden { display: none !important; }
+      @media (max-width: 980px) {
+        .layout { grid-template-columns: 1fr; }
+        .messages { min-height: 360px; }
+        .message { max-width: 94%; }
+      }
+    </style>
+  </head>
+  <body>
+    <main class="shell">
+      <nav class="topbar" aria-label="Buddy WebUI navigation">
+        <a class="brand" href="/">Prismtek Buddy WebUI</a>
+        <div class="nav-actions">
+          <a class="button" href="/my-account/">My Account</a>
+          <a class="button" href="/">Back to Prismtek</a>
+        </div>
+      </nav>
+
+      <section id="locked" class="panel locked hidden">
+        <div class="panel-pad">
+          <span class="eyebrow">Private Buddy space</span>
+          <h1>Create an account to meet your Buddy.</h1>
+          <p>
+            Buddy WebUI is account-scoped. Sign in or create a Prismtek account first, then this page creates a private
+            Buddy profile and private chat session for your account.
+          </p>
+          <div class="nav-actions">
+            <a class="button primary" href="/my-account/">Create account or sign in</a>
+            <a class="button" href="/prism-agent/">Use public BMO chat</a>
+          </div>
+          <div id="lockedStatus" class="status"></div>
+        </div>
+      </section>
+
+      <section id="app" class="layout hidden">
+        <aside class="panel">
+          <div class="panel-pad stack">
+            <div>
+              <span class="eyebrow">Your private Buddy</span>
+              <h1 id="buddyNameHeading">Buddy</h1>
+              <p id="accountLine">Loading account...</p>
+            </div>
+            <div class="card">
+              <h2>Buddy setup</h2>
+              <label for="buddyName">Buddy name</label>
+              <input id="buddyName" maxlength="64" />
+              <label for="buddyRole">Buddy role</label>
+              <input id="buddyRole" maxlength="120" />
+              <button id="saveBuddy" class="button primary" type="button" style="margin-top: 12px;">Save Buddy</button>
+            </div>
+            <div class="card">
+              <h2>Session controls</h2>
+              <p>Start fresh without deleting your account or Buddy.</p>
+              <button id="newSession" class="button" type="button">New Buddy chat</button>
+            </div>
+            <div id="leftStatus" class="status">Loading Buddy...</div>
+          </div>
+        </aside>
+
+        <section class="panel chat-panel">
+          <header class="chat-header">
+            <div>
+              <span class="eyebrow">Buddy chat</span>
+              <h2 id="sessionTitle">Private chat</h2>
+              <p id="sessionMeta" style="margin: 6px 0 0;">Account-scoped message history.</p>
+            </div>
+            <a class="button" href="/hermes/">Hermes notes</a>
+          </header>
+          <div id="messages" class="messages" aria-live="polite"></div>
+          <form id="composer" class="composer">
+            <div class="composer-row">
+              <textarea id="messageInput" maxlength="4000" placeholder="Ask your Buddy for help planning, remembering preferences, working through a project, or choosing the next step..."></textarea>
+              <button id="sendMessage" class="button primary" type="submit">Send</button>
+            </div>
+            <div id="composerStatus" class="status">Buddy WebUI is private to your signed-in account.</div>
+          </form>
+        </section>
+
+        <aside class="panel">
+          <div class="panel-pad stack">
+            <div>
+              <span class="eyebrow">Converted from Hermes</span>
+              <h2>BeMore Buddy model</h2>
+              <p>
+                Hermes Agent concepts become Buddy concepts here: profile, memory, sessions, skills, workspace,
+                scheduled tasks, and tools are presented as private Buddy surfaces tied to your account.
+              </p>
+            </div>
+            <div class="card">
+              <h2>Privacy boundary</h2>
+              <p>Your Buddy profile and chat history are looked up by your Prismtek account session. Guests cannot access this page.</p>
+            </div>
+            <div class="card">
+              <h2>Stack status</h2>
+              <p id="stackStatus">Checking runtime...</p>
+            </div>
+          </div>
+        </aside>
+      </section>
+    </main>
+
+    <script type="module">
+      const state = {
+        account: null,
+        buddy: null,
+        session: null,
+        messages: []
+      };
+
+      const $ = (id) => document.getElementById(id);
+
+      function setStatus(id, message, isError = false) {
+        const element = $(id);
+        element.textContent = message;
+        element.classList.toggle("error", isError);
+      }
+
+      async function fetchJson(url, options = {}) {
+        const response = await fetch(url, {
+          credentials: "include",
+          headers: {
+            accept: "application/json",
+            ...(options.body ? { "content-type": "application/json" } : {}),
+            ...(options.headers || {})
+          },
+          ...options
+        });
+        const payload = await response.json().catch(() => ({}));
+        if (!response.ok) {
+          throw new Error(payload.error || `Request failed with HTTP ${response.status}`);
+        }
+        return payload;
+      }
+
+      function renderMessages() {
+        const messages = $("messages");
+        messages.innerHTML = "";
+        if (!state.messages.length) {
+          const empty = document.createElement("div");
+          empty.className = "message assistant";
+          empty.innerHTML = `<span class="meta">${state.buddy?.name || "Buddy"}</span>Hi! I am your private Buddy. Tell me what you want help with, or what you want me to learn about how you work.`;
+          messages.append(empty);
+        }
+        for (const message of state.messages) {
+          const bubble = document.createElement("div");
+          bubble.className = `message ${message.role === "user" ? "user" : "assistant"}`;
+          const speaker = message.role === "user" ? "You" : state.buddy?.name || "Buddy";
+          bubble.innerHTML = `<span class="meta"></span><span></span>`;
+          bubble.querySelector(".meta").textContent = speaker;
+          bubble.querySelector("span:last-child").textContent = message.content;
+          messages.append(bubble);
+        }
+        messages.scrollTop = messages.scrollHeight;
+      }
+
+      function renderApp() {
+        $("locked").classList.add("hidden");
+        $("app").classList.remove("hidden");
+        $("buddyNameHeading").textContent = state.buddy.name;
+        $("accountLine").textContent = `${state.account.displayName || state.account.email} • ${state.account.email}`;
+        $("buddyName").value = state.buddy.name;
+        $("buddyRole").value = state.buddy.role;
+        $("sessionTitle").textContent = state.session.title || "Private Buddy chat";
+        $("sessionMeta").textContent = `Session ${state.session.sessionId}`;
+        $("stackStatus").textContent = "Account Buddy API connected. Live model chat uses configured Workers AI or NVIDIA transport when available.";
+        setStatus("leftStatus", "Buddy loaded for your account.");
+        renderMessages();
+      }
+
+      function renderLocked(message) {
+        $("app").classList.add("hidden");
+        $("locked").classList.remove("hidden");
+        setStatus("lockedStatus", message || "Sign in first.", Boolean(message));
+      }
+
+      async function loadBuddy() {
+        try {
+          const payload = await fetchJson("/api/buddy");
+          state.account = payload.account;
+          state.buddy = payload.buddy;
+          state.session = payload.session;
+          state.messages = payload.messages || [];
+          renderApp();
+        } catch (error) {
+          renderLocked(error instanceof Error ? error.message : "Buddy load failed.");
+        }
+      }
+
+      async function saveBuddy() {
+        try {
+          setStatus("leftStatus", "Saving Buddy...");
+          const payload = await fetchJson("/api/buddy", {
+            method: "POST",
+            body: JSON.stringify({
+              action: "updateBuddy",
+              name: $("buddyName").value,
+              role: $("buddyRole").value
+            })
+          });
+          state.buddy = payload.buddy;
+          renderApp();
+          setStatus("leftStatus", "Buddy saved.");
+        } catch (error) {
+          setStatus("leftStatus", error instanceof Error ? error.message : "Save failed.", true);
+        }
+      }
+
+      async function newSession() {
+        try {
+          setStatus("composerStatus", "Creating a fresh Buddy chat...");
+          const payload = await fetchJson("/api/buddy", {
+            method: "POST",
+            body: JSON.stringify({ action: "newSession" })
+          });
+          state.session = payload.session;
+          state.messages = payload.messages || [];
+          renderApp();
+          setStatus("composerStatus", "New private Buddy chat ready.");
+        } catch (error) {
+          setStatus("composerStatus", error instanceof Error ? error.message : "New session failed.", true);
+        }
+      }
+
+      async function sendMessage(event) {
+        event.preventDefault();
+        const input = $("messageInput");
+        const message = input.value.trim();
+        if (!message) return;
+        input.value = "";
+        $("sendMessage").disabled = true;
+        state.messages = [...state.messages, { role: "user", content: message }];
+        renderMessages();
+        setStatus("composerStatus", "Buddy is thinking...");
+        try {
+          const payload = await fetchJson(`/api/buddy?sessionId=${encodeURIComponent(state.session.sessionId)}`, {
+            method: "POST",
+            body: JSON.stringify({ action: "sendMessage", message })
+          });
+          state.buddy = payload.buddy;
+          state.session = payload.session;
+          state.messages = payload.messages || [];
+          renderApp();
+          setStatus("composerStatus", `Reply saved via ${payload.transport || "Buddy WebUI"}.`);
+        } catch (error) {
+          setStatus("composerStatus", error instanceof Error ? error.message : "Message failed.", true);
+        } finally {
+          $("sendMessage").disabled = false;
+        }
+      }
+
+      $("saveBuddy").addEventListener("click", saveBuddy);
+      $("newSession").addEventListener("click", newSession);
+      $("composer").addEventListener("submit", sendMessage);
+      void loadBuddy();
+    </script>
+  </body>
+</html>

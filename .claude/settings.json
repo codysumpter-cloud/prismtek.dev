@@ -1,0 +1,27 @@
+{
+  "$schema": "https://json.schemastore.org/claude-code-settings.json",
+  "permissions": {
+    "deny": [
+      "Read(.env)",
+      "Read(.env.*)",
+      "Read(secrets/**)",
+      "Read(**/*.pem)",
+      "Read(**/*.key)",
+      "Read(**/id_rsa)",
+      "Read(**/id_ed25519)",
+      "Read(**/*credentials*)"
+    ]
+  },
+  "hooks": {
+    "post_edit": [
+      {
+        "command": "bash scripts/agent-post-edit-checks.sh"
+      }
+    ],
+    "session_end": [
+      {
+        "command": "bash scripts/persist-runtime-report.sh --changed \"session-end\" --verify \"see latest checks\" --risks \"none noted\" --next \"continue smallest safe upgrade\""
+      }
+    ]
+  }
+}
