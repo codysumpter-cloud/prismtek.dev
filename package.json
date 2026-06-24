@@ -1,0 +1,39 @@
+{
+  "name": "prismtek-site",
+  "private": true,
+  "version": "1.0.0",
+  "type": "module",
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "dev": "vite",
+    "icons:generate": "node scripts/generate-favicons.mjs",
+    "build": "vite build && node scripts/postbuild.mjs",
+    "preview": "vite preview",
+    "check": "tsc --noEmit",
+    "test": "node --test tests/*.test.mjs",
+    "bootstrap:local": "bash scripts/bootstrap-local.sh",
+    "bootstrap:codespaces": "bash scripts/bootstrap-codespaces.sh",
+    "runtime:doctor": "python3 scripts/runtime_doctor.py",
+    "runtime:start": "python3 scripts/run-stack.py --profile local",
+    "openclaw:status": "python3 scripts/openclaw_status.py",
+    "smoke-test": "python3 scripts/smoke_test.py --base-url http://127.0.0.1:8787 --skip-openclaw",
+    "docs:build": "node scripts/build-docs-site.mjs"
+  },
+  "dependencies": {
+    "react": "^19.2.0",
+    "react-dom": "^19.2.0",
+    "react-router-dom": "^7.9.4"
+  },
+  "devDependencies": {
+    "@resvg/resvg-js": "^2.6.2",
+    "@types/react": "^19.2.2",
+    "@types/react-dom": "^19.2.2",
+    "@vitejs/plugin-react": "^5.1.0",
+    "png-to-ico": "^3.0.1",
+    "typescript": "^5.9.3",
+    "vite": "^7.1.12",
+    "wrangler": "^4.77.0"
+  }
+}
