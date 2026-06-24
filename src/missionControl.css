@@ -1,0 +1,218 @@
+.mission-control-shell {
+  display: grid;
+  gap: 18px;
+}
+
+.mission-control-topbar {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 14px;
+  align-items: center;
+}
+
+.mission-control-topbar-copy {
+  display: grid;
+  gap: 6px;
+}
+
+.mission-control-topbar-copy p {
+  margin: 0;
+}
+
+.mission-control-topbar-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.mission-control-overview-grid,
+.mission-control-panel-grid,
+.mission-control-provenance-grid,
+.mission-control-mini-board {
+  display: grid;
+  gap: 16px;
+}
+
+.mission-control-overview-grid {
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+}
+
+.mission-control-panel-grid,
+.mission-control-provenance-grid {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+.mission-control-metric-card,
+.mission-control-spotlight-card,
+.mission-control-provenance-card,
+.mission-control-mini-column {
+  background: rgba(255, 255, 255, 0.82);
+  border: 1px solid rgba(99, 77, 66, 0.16);
+  box-shadow: 5px 5px 0 rgba(34, 22, 20, 0.1);
+}
+
+.mission-control-metric-card,
+.mission-control-spotlight-card,
+.mission-control-provenance-card {
+  padding: 16px;
+  display: grid;
+  gap: 10px;
+}
+
+.mission-control-metric-top,
+.mission-control-spotlight-top,
+.mission-control-provenance-top,
+.mission-control-provenance-meta,
+.mission-control-mini-column-top,
+.mission-control-list-row {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 10px;
+  align-items: center;
+}
+
+.mission-control-metric-label,
+.mission-control-metric-subtext,
+.mission-control-provenance-note,
+.mission-control-empty,
+.mission-control-list-row span,
+.mission-control-mini-column p,
+.mission-control-tab-helper {
+  color: var(--card-muted);
+}
+
+.mission-control-metric-value {
+  font-family: "Press Start 2P", monospace;
+  font-size: 1.25rem;
+  color: var(--card-heading);
+  line-height: 1.5;
+}
+
+.mission-control-stat-grid {
+  display: grid;
+  gap: 10px;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+.mission-control-stat-grid strong,
+.mission-control-mini-column strong,
+.mission-control-spotlight-card strong,
+.mission-control-provenance-card strong {
+  color: var(--card-heading);
+}
+
+.mission-control-stat-grid span,
+.mission-control-provenance-meta code {
+  color: var(--card-muted);
+}
+
+.mission-control-provenance-meta code {
+  display: inline-block;
+  max-width: 100%;
+  padding: 4px 6px;
+  border-radius: 10px;
+  background: rgba(23, 22, 35, 0.06);
+  overflow-wrap: anywhere;
+  font-size: 0.78rem;
+}
+
+.mission-control-tab-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.mission-control-tab {
+  display: grid;
+  gap: 4px;
+  min-width: 180px;
+  padding: 12px 14px;
+  border: 1px solid rgba(99, 77, 66, 0.18);
+  background: rgba(255, 255, 255, 0.78);
+  color: var(--card-heading);
+  text-align: left;
+  cursor: pointer;
+}
+
+.mission-control-tab.active {
+  border-color: rgba(89, 217, 255, 0.46);
+  background: rgba(240, 249, 255, 0.94);
+  box-shadow: 5px 5px 0 rgba(34, 22, 20, 0.12);
+}
+
+.mission-control-tab-title {
+  font-family: "Press Start 2P", monospace;
+  font-size: 0.72rem;
+  line-height: 1.6;
+}
+
+.mission-control-spotlight-card ul,
+.mission-control-provenance-card ul,
+.mission-control-mini-column ul {
+  margin: 0;
+  padding-left: 18px;
+}
+
+.mission-control-activity-list,
+.mission-control-attention-list {
+  display: grid;
+  gap: 12px;
+}
+
+.mission-control-activity-item,
+.mission-control-attention-item {
+  padding: 12px 14px;
+  border: 1px solid rgba(99, 77, 66, 0.14);
+  background: rgba(255, 255, 255, 0.66);
+}
+
+.mission-control-activity-item p,
+.mission-control-attention-item p,
+.mission-control-mini-column p,
+.mission-control-provenance-note,
+.mission-control-list-row p {
+  margin: 0;
+  line-height: 1.6;
+}
+
+.mission-control-mini-board {
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+}
+
+.mission-control-mini-column {
+  padding: 14px;
+  display: grid;
+  gap: 10px;
+}
+
+.mission-control-mini-column ul {
+  display: grid;
+  gap: 8px;
+}
+
+.mission-control-mini-column li {
+  color: var(--card-heading);
+}
+
+.mission-control-list-row {
+  padding: 10px 12px;
+  border: 1px solid rgba(99, 77, 66, 0.12);
+  background: rgba(255, 255, 255, 0.58);
+}
+
+@media (max-width: 1180px) {
+  .mission-control-overview-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 960px) {
+  .mission-control-panel-grid,
+  .mission-control-provenance-grid,
+  .mission-control-mini-board,
+  .mission-control-overview-grid {
+    grid-template-columns: 1fr;
+  }
+}
