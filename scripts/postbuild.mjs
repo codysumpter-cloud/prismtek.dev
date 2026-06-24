@@ -1,0 +1,41 @@
+import fs from "node:fs";
+import path from "node:path";
+import { fileURLToPath } from "node:url";
+import { getStaticSpaRoutes } from "./site-static-routes.mjs";
+
+const rootDir = path.dirname(fileURLToPath(new URL("../index.html", import.meta.url)));
+const distDir = path.join(rootDir, "dist");
+
+const copies = [
+  ["wp-content/uploads/2026/03", "wp-content/uploads/2026/03"],
+  ["wp-content/uploads/pixel-games/templates", "wp-content/uploads/pixel-games/templates"]
+];
+
+const spaRoutes = getStaticSpaRoutes();
+
+function ensureDir(target) {
+  fs.mkdirSync(target, { recursive: true });
+}
+
+for (const [from, to] of copies) {
+  const sourcePath = path.join(rootDir, from);
+  const targetPath = path.join(distDir, to);
+  if (!fs.existsSync(sourcePath)) {
+    continue;
+  }
+
+  ensureDir(path.dirname(targetPath));
+  fs.cpSync(sourcePath, targetPath, { recursive: true, force: true });
+}
+
+const indexPath = path.join(distDir, "index.html");
+const notFoundPath = path.join(distDir, "404.html");
+if (fs.existsSync(indexPath)) {
+  fs.copyFileSync(indexPath, notFoundPath);
+
+  for (const route of spaRoutes) {
+    const routeIndexPath = path.join(distDir, route, "index.html");
+    ensureDir(path.dirname(routeIndexPath));
+    fs.copyFileSync(indexPath, routeIndexPath);
+  }
+}
