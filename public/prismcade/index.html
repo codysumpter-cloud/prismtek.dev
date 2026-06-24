@@ -1,0 +1,90 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover" />
+<title>Prismcade · Web Hub</title>
+<style>
+:root{color-scheme:dark;--bg:#0a0c14;--panel:#111827;--line:#2a3654;--ink:#f8fbff;--muted:#9aa8c3;--cyan:#5ee7ff;--green:#7cff9b;--yellow:#ffd166;--red:#ff5e78;--purple:#8a7cff}*{box-sizing:border-box}body{margin:0;font-family:ui-rounded,system-ui,-apple-system,BlinkMacSystemFont,"SF Pro Rounded","Segoe UI",sans-serif;background:radial-gradient(circle at 0 0,rgba(94,231,255,.12),transparent 30rem),linear-gradient(145deg,#05070d,#0d1320);color:var(--ink)}main{max-width:1280px;margin:auto;padding:32px 20px}h1,h2,h3{margin:0 0 8px}p{color:var(--muted);line-height:1.55}.hero,.panel,.card{border:1px solid rgba(255,255,255,.12);background:linear-gradient(180deg,rgba(255,255,255,.06),rgba(255,255,255,.02));box-shadow:0 20px 60px rgba(0,0,0,.3),inset 0 1px 0 rgba(255,255,255,.08);border-radius:24px;backdrop-filter:blur(20px)}.hero{display:grid;grid-template-columns:1.1fr .9fr;gap:24px;align-items:center;padding:32px;margin-bottom:24px}.layout{display:grid;grid-template-columns:repeat(auto-fit,minmax(320px,1fr));gap:20px}.panel{padding:24px}.eyebrow{color:var(--cyan);font-size:11px;font-weight:900;letter-spacing:.2em;text-transform:uppercase;margin-bottom:8px}button,input,select{font:inherit}button{border:1px solid rgba(255,255,255,.2);background:linear-gradient(180deg,rgba(94,231,255,.2),rgba(94,231,255,.08));color:var(--ink);border-radius:14px;padding:12px 20px;font-weight:900;cursor:pointer;transition:all .1s}button:hover{border-color:var(--cyan);transform:translateY(-1px)}button.secondary{background:rgba(255,255,255,.05);border-color:rgba(255,255,255,.15)}button.primary{background:var(--cyan);color:#071016;border-color:var(--cyan)}.pill{display:inline-flex;align-items:center;gap:6px;border:1px solid rgba(255,255,255,.15);border-radius:999px;padding:4px 12px;font-size:12px;color:var(--muted);background:rgba(0,0,0,.3)}.good{border-color:rgba(124,255,155,.4);color:var(--green)}.warn{border-color:rgba(255,209,102,.4);color:var(--yellow)}.hot{border-color:rgba(255,94,120,.4);color:var(--red)}.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:16px}.card{padding:18px;display:flex;flex-direction:column;gap:12px}.card h3{font-size:20px}.meta{font-size:13px;color:var(--muted)}.actions{display:flex;gap:10px;margin-top:auto}.native-badge{display:inline-flex;padding:6px 12px;border-radius:999px;background:rgba(124,255,155,.12);color:var(--green);font-size:12px;font-weight:900;align-items:center;gap:6px} a{color:var(--cyan);font-weight:700;text-decoration:none}@media(max-width:900px){.hero{grid-template-columns:1fr}.layout{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<main>
+  <section class="hero">
+    <div>
+      <p class="eyebrow">Prismtek · Prismcade</p>
+      <h1 style="font-size:clamp(42px,6vw,68px);line-height:.92;letter-spacing:-.04em">Prismcade</h1>
+      <p style="font-size:18px;max-width:42ch">The same experience on web, macOS, and iOS. Create. Play. Grow.</p>
+      <div style="display:flex;gap:12px;margin-top:20px;flex-wrap:wrap">
+        <a href="/create/prismcade/character/" style="text-decoration:none"><button class="primary">Open Character Creator</button></a>
+        <a href="#grove" style="text-decoration:none"><button class="secondary">Play Prism Grove</button></a>
+      </div>
+      <div style="margin-top:16px"><span class="native-badge">✓ Matches native macOS/iOS hub</span></div>
+    </div>
+    <div class="panel" style="padding:24px">
+      <p class="eyebrow">Flagship Experience</p>
+      <h2 style="font-size:28px">Prism Grove</h2>
+      <p>Create your avatar, grow a cozy garden, harvest crops, unlock cosmetics. Fully playable in browser with offline growth.</p>
+      <div class="actions">
+        <a href="https://github.com/codysumpter-cloud/prismtek-apps/tree/main/games/prism-grove" style="text-decoration:none"><button>Play Web Version</button></a>
+        <a href="/create/prismcade/character/" style="text-decoration:none"><button class="secondary">Edit Avatar</button></a>
+      </div>
+    </div>
+  </section>
+
+  <h2 style="margin:0 0 16px 4px;font-size:22px">All Prismcade Games</h2>
+  <div class="grid">
+    <div class="card">
+      <div><span class="pill good">Flagship</span> <span class="pill">Cozy · Creator</span></div>
+      <h3>Prism Grove</h3>
+      <p class="meta">Create avatar → grow garden → harvest → unlock cosmetics. Offline growth supported.</p>
+      <div class="actions">
+        <a href="https://github.com/codysumpter-cloud/prismtek-apps/tree/main/games/prism-grove" style="text-decoration:none"><button class="primary">Play</button></a>
+        <a href="/create/prismcade/character/" style="text-decoration:none"><button class="secondary">Creator</button></a>
+      </div>
+    </div>
+
+    <div class="card">
+      <div><span class="pill">Quick Play</span> <span class="pill">One-button</span></div>
+      <h3>Flappy Pixel</h3>
+      <p class="meta">50+ birds. Pixel mountain stage. Score chaser. Touch + keyboard ready.</p>
+      <div class="actions">
+        <a href="/memory-wall-react/pixel-games/flappy-pixel/" style="text-decoration:none"><button class="primary">Play</button></a>
+      </div>
+    </div>
+
+    <div class="card">
+      <div><span class="pill">Quick Play</span> <span class="pill">Runner</span></div>
+      <h3>Prismtek Dino Dash</h3>
+      <p class="meta">Four-sprite dinosaur runner with character select and speed ramp.</p>
+      <div class="actions">
+        <a href="/memory-wall-react/pixel-games/" style="text-decoration:none"><button class="primary">Play</button></a>
+      </div>
+    </div>
+
+    <div class="card">
+      <div><span class="pill">Action</span> <span class="pill">Brawler</span></div>
+      <h3>Beat Em Up Buck</h3>
+      <p class="meta">Tiny native-style brawler with lane movement, attacks, and KO scoring.</p>
+      <div class="actions">
+        <a href="/memory-wall-react/pixel-games/" style="text-decoration:none"><button class="primary">Play</button></a>
+      </div>
+    </div>
+
+    <div class="card">
+      <div><span class="pill warn">More coming</span></div>
+      <h3>Crossy Pixel, Pixel Snake, Neon Brick Breaker...</h3>
+      <p class="meta">All existing pixel arcade titles are available in the full catalog and will be promoted here with native-style cards.</p>
+      <div class="actions">
+        <a href="/memory-wall-react/pixel-games/" style="text-decoration:none"><button class="secondary">Browse All</button></a>
+      </div>
+    </div>
+  </div>
+
+  <div style="margin-top:40px;text-align:center;color:var(--muted);font-size:13px">
+    Same games. Same creator. Same feel.<br>
+    <a href="https://github.com/codysumpter-cloud/prismtek-apps" style="color:var(--cyan)">View native macOS/iOS source →</a>
+  </div>
+</main>
+</body>
+</html>
