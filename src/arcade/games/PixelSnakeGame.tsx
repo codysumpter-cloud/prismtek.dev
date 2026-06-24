@@ -1,0 +1,313 @@
+import { useEffect, useRef, useState } from "react";
+
+import { PlayfieldFrame } from "../components/PlayfieldFrame";
+import type { ArcadeGameComponentProps } from "../types";
+import { useAnimationFrame } from "../useAnimationFrame";
+import { useArcade } from "../context";
+import { buildPixelSnakeScene, renderPixelSnakeScene, type PixelSnakeSpriteSet } from "./pixel-snake/render";
+import { usePixelSnakeLive } from "./pixel-snake/usePixelSnakeLive";
+
+const WIDTH = 720;
+const HEIGHT = 720;
+
+type SpriteMap = PixelSnakeSpriteSet;
+
+function createEmptySprites(): SpriteMap {
+  return {
+    floorTile: null,
+    borderTile: null,
+    pellet: null
+  };
+}
+
+function computeHighlight(kills: number, placement: number | null | undefined) {
+  if (placement === 1) {
+    return "Arena winner";
+  }
+  if (kills >= 4) {
+    return "Predator run";
+  }
+  return "Live contender";
+}
+
+export function PixelSnakeGame({
+  personalBest,
+  restartToken,
+  onComplete,
+  playEffect
+}: ArcadeGameComponentProps<"pixel-snake">) {
+  const canvasRef = useRef<HTMLCanvasElement | null>(null);
+  const controlsRef = useRef({
+    left: false,
+    right: false,
+    up: false,
+    down: false,
+    boost: false,
+    pointerAngle: null as number | null
+  });
+  const localInputRef = useRef({
+    angle: 0,
+    boost: false
+  });
+  const [sprites, setSprites] = useState<SpriteMap>(createEmptySprites);
+  const { localState } = useArcade();
+
+  const { snapshotBufferRef, hud, sendInput } = usePixelSnakeLive({
+    enabled: true,
+    restartToken,
+    playerId: localState.profile.playerId,
+    displayName: localState.profile.displayName,
+    onMatchOver(message) {
+      if ((message.stats.placement ?? 99) === 1) {
+        playEffect("success");
+      } else {
+        playEffect("impact");
+      }
+
+      onComplete({
+        gameId: "pixel-snake",
+        runId: message.proofRef,
+        proofRef: message.proofRef,
+        score: message.score,
+        endedAt: message.endedAt,
+        mode: "live-ranked",
+        stats: message.stats,
+        summary: `Placed #${message.stats.placement ?? "--"} with ${message.stats.kills} takedowns and peak mass ${Math.round(message.stats.topLength)} in the live arena.`,
+        highlight: computeHighlight(message.stats.kills, message.stats.placement)
+      });
+    }
+  });
+
+  useEffect(() => {
+    const floorTile = new Image();
+    const borderTile = new Image();
+    const pellet = new Image();
+    let pending = 3;
+    let cancelled = false;
+
+    const handleLoad = () => {
+      pending -= 1;
+      if (!cancelled && pending <= 0) {
+        setSprites({
+          floorTile,
+          borderTile,
+          pellet
+        });
+      }
+    };
+
+    floorTile.addEventListener("load", handleLoad);
+    borderTile.addEventListener("load", handleLoad);
+    pellet.addEventListener("load", handleLoad);
+
+    floorTile.src = "/arcade/pixel-snake/live-floor-tile.png";
+    borderTile.src = "/arcade/pixel-snake/live-border-tile.png";
+    pellet.src = "/arcade/pixel-snake/live-pellet.png";
+
+    return () => {
+      cancelled = true;
+      floorTile.removeEventListener("load", handleLoad);
+      borderTile.removeEventListener("load", handleLoad);
+      pellet.removeEventListener("load", handleLoad);
+    };
+  }, []);
+
+  useEffect(() => {
+    const setKey = (value: boolean) => (event: KeyboardEvent) => {
+      switch (event.key) {
+        case "ArrowLeft":
+        case "a":
+        case "A":
+          controlsRef.current.left = value;
+          break;
+        case "ArrowRight":
+        case "d":
+        case "D":
+          controlsRef.current.right = value;
+          break;
+        case "ArrowUp":
+        case "w":
+        case "W":
+          controlsRef.current.up = value;
+          break;
+        case "ArrowDown":
+        case "s":
+        case "S":
+          controlsRef.current.down = value;
+          break;
+        case "Shift":
+          controlsRef.current.boost = value;
+          break;
+      }
+    };
+
+    const down = setKey(true);
+    const up = setKey(false);
+    window.addEventListener("keydown", down);
+    window.addEventListener("keyup", up);
+    return () => {
+      window.removeEventListener("keydown", down);
+      window.removeEventListener("keyup", up);
+    };
+  }, []);
+
+  useAnimationFrame(true, () => {
+    const directionalAngle = (() => {
+      const dx = (controlsRef.current.right ? 1 : 0) - (controlsRef.current.left ? 1 : 0);
+      const dy = (controlsRef.current.down ? 1 : 0) - (controlsRef.current.up ? 1 : 0);
+      if (dx !== 0 || dy !== 0) {
+        return Math.atan2(dy, dx);
+      }
+      if (controlsRef.current.pointerAngle !== null) {
+        return controlsRef.current.pointerAngle;
+      }
+      return localInputRef.current.angle;
+    })();
+
+    localInputRef.current = {
+      angle: directionalAngle,
+      boost: controlsRef.current.boost
+    };
+    sendInput(localInputRef.current);
+
+    const canvas = canvasRef.current;
+    if (!canvas) {
+      return;
+    }
+    const context = canvas.getContext("2d");
+    if (!context) {
+      return;
+    }
+
+    const scene = buildPixelSnakeScene(snapshotBufferRef.current, Date.now(), localInputRef.current);
+    renderPixelSnakeScene(context, WIDTH, HEIGHT, scene, sprites);
+
+    if (!scene || hud.connectionState !== "live") {
+      context.fillStyle = "rgba(3, 7, 14, 0.72)";
+      context.fillRect(0, 0, WIDTH, HEIGHT);
+      context.fillStyle = "#f5f7ff";
+      context.textAlign = "center";
+      context.font = "20px 'Press Start 2P'";
+      const title =
+        hud.connectionState === "matchmaking"
+          ? "Queueing live arena"
+          : hud.connectionState === "reconnecting"
+            ? "Reconnecting"
+            : hud.connectionState === "connecting"
+              ? "Joining room"
+              : hud.connectionState === "error"
+                ? "Connection lost"
+                : "Live room";
+      context.fillText(title, WIDTH / 2, HEIGHT / 2 - 18);
+      context.font = "18px 'Space Grotesk'";
+      context.fillStyle = "rgba(245, 247, 255, 0.84)";
+      context.fillText(hud.error ?? "Real players join this room live on prismtek.dev.", WIDTH / 2, HEIGHT / 2 + 20);
+    }
+  });
+
+  return (
+    <PlayfieldFrame
+      title="Live Ranked"
+      subtitle="Server-authoritative PvP with real players, live rooms, and death-drop scrambles."
+      metrics={[
+        { label: "Room", value: hud.roomCode ?? "Queue" },
+        { label: "Players", value: hud.playersAlive || "--" },
+        { label: "Mass", value: Math.round(hud.mass) },
+        { label: "PB", value: personalBest ?? "--" }
+      ]}
+      footer={
+        <div className="arcade-touch-row pixel-snake-live-footer">
+          <div className="pixel-snake-live-statusbar">
+            <span className={`status-chip ${hud.connectionState === "live" ? "ok" : "muted"}`}>
+              {hud.connectionState === "live"
+                ? "Live PvP"
+                : hud.connectionState === "match-over"
+                  ? "Match over"
+                  : hud.connectionState}
+            </span>
+            <span className="status-chip muted">Kills {hud.kills}</span>
+            <span className="status-chip muted">Placement {hud.placement ?? "--"}</span>
+            <span className="status-chip muted">Ping {hud.pingMs ?? "--"}ms</span>
+          </div>
+          <div className="arcade-touch-controls">
+            <button
+              className="arcade-touch-button"
+              type="button"
+              onPointerDown={() => {
+                controlsRef.current.left = true;
+              }}
+              onPointerUp={() => {
+                controlsRef.current.left = false;
+              }}
+              onPointerLeave={() => {
+                controlsRef.current.left = false;
+              }}
+            >
+              Left
+            </button>
+            <button
+              className="arcade-touch-button"
+              type="button"
+              onPointerDown={() => {
+                controlsRef.current.boost = true;
+              }}
+              onPointerUp={() => {
+                controlsRef.current.boost = false;
+              }}
+              onPointerLeave={() => {
+                controlsRef.current.boost = false;
+              }}
+            >
+              Boost
+            </button>
+            <button
+              className="arcade-touch-button"
+              type="button"
+              onPointerDown={() => {
+                controlsRef.current.right = true;
+              }}
+              onPointerUp={() => {
+                controlsRef.current.right = false;
+              }}
+              onPointerLeave={() => {
+                controlsRef.current.right = false;
+              }}
+            >
+              Right
+            </button>
+          </div>
+        </div>
+      }
+    >
+      <div className="pixel-snake-live-shell">
+        <div className="pixel-snake-live-banner">
+          <div className="pixel-snake-live-banner-copy">
+            <strong>Live arena</strong>
+            <span>Real people only. Ranked runs post from server-authored room summaries.</span>
+          </div>
+          <div className="pixel-snake-live-banner-copy">
+            <strong>Controls</strong>
+            <span>Drag to aim, hold boost to trade mass for speed, and cut across other snakes.</span>
+          </div>
+        </div>
+
+        <div
+          className="pixel-snake-live-canvas-shell"
+          onPointerMove={(event) => {
+            const bounds = (event.currentTarget as HTMLDivElement).getBoundingClientRect();
+            const x = event.clientX - bounds.left - bounds.width / 2;
+            const y = event.clientY - bounds.top - bounds.height / 2;
+            controlsRef.current.pointerAngle = Math.atan2(y, x);
+          }}
+          onPointerLeave={() => {
+            controlsRef.current.pointerAngle = null;
+          }}
+        >
+          <canvas ref={canvasRef} width={WIDTH} height={HEIGHT} className="arcade-canvas" style={{ imageRendering: "pixelated" }} />
+        </div>
+
+        {hud.latestEvent ? <div className="arcade-native-stage-note">{hud.latestEvent}</div> : null}
+      </div>
+    </PlayfieldFrame>
+  );
+}
