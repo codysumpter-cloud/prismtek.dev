@@ -1,0 +1,70 @@
+name: github-pages-docs
+
+on:
+  workflow_dispatch:
+  pull_request:
+    paths:
+      - "docs/**"
+      - "RUNBOOK.md"
+      - "scripts/build-docs-site.mjs"
+      - "package.json"
+      - ".github/workflows/github-pages-docs.yml"
+  push:
+    branches:
+      - main
+    paths:
+      - "docs/**"
+      - "RUNBOOK.md"
+      - "scripts/build-docs-site.mjs"
+      - "package.json"
+      - ".github/workflows/github-pages-docs.yml"
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: github-pages-docs
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: [self-hosted, prismtek-site]
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v5
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v5
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Build docs site
+        run: npm run docs:build
+
+      - name: Upload Pages artifact
+        if: ${{ github.event_name != 'pull_request' }}
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: docs-static
+
+  deploy:
+    needs: build
+    runs-on: [self-hosted, prismtek-site]
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Skip deploy for pull requests
+        if: ${{ github.event_name == 'pull_request' }}
+        run: echo "Skipping GitHub Pages deploy on pull_request."
+
+      - name: Deploy to GitHub Pages
+        if: ${{ github.event_name != 'pull_request' }}
+        id: deployment
+        uses: actions/deploy-pages@v4
