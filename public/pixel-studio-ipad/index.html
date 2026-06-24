@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover" />
+  <meta name="theme-color" content="#111226" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-title" content="Pixel Studio" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <link rel="manifest" href="./manifest.webmanifest" />
+  <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+  <link rel="stylesheet" href="./style.css" />
+  <title>Prismtek Pixel Studio iPad</title>
+</head>
+<body>
+<main>
+  <section class="hero">
+    <div>
+      <p class="eyebrow">Prismtek Pixel Studio</p>
+      <h1>Tablet Pixel Art</h1>
+      <p>Kid-friendly, touch-first pixel art with layers, frames, onion skin, local autosave, and PNG/sprite-sheet export.</p>
+    </div>
+    <div class="chips"><span class="chip">iPad ready</span><span class="chip">local only</span><span class="chip">sprites</span></div>
+  </section>
+  <section class="layout">
+    <aside class="panel stack">
+      <div><p class="eyebrow">Tools</p><div class="toolbar" id="tools"></div></div>
+      <div class="row"><label style="flex:1">Color <input id="color" type="color" value="#68e8ff" /></label><label style="flex:1">Brush <select id="brushSize"><option>1</option><option>2</option><option>3</option><option>4</option></select></label></div>
+      <div><p class="eyebrow">Palette</p><div class="row" id="palette"></div></div>
+      <div class="toolbar"><button id="undo">Undo</button><button id="redo">Redo</button><button id="clear" class="danger">Clear</button></div>
+      <div class="toolbar"><button id="mirror">Mirror</button><button id="onion">Onion</button><button id="grid">Grid</button></div>
+      <div><p class="eyebrow">Canvas</p><div class="row"><select id="canvasSize"><option>16</option><option selected>32</option><option>48</option><option>64</option></select><button id="resize" class="good">Resize</button></div><p class="tiny">Autosaves on this iPad. Export JSON to back it up.</p></div>
+    </aside>
+    <section class="panel">
+      <div class="row" style="justify-content:space-between;margin-bottom:10px"><div><p class="eyebrow">Draw</p><h2 id="projectTitle">Untitled Sprite</h2></div><canvas id="preview" width="64" height="64"></canvas></div>
+      <div class="canvas-wrap"><canvas id="editor" width="640" height="640" aria-label="Pixel canvas"></canvas></div>
+      <div class="toolbar" style="margin-top:12px"><button id="downloadFrame" class="primary">Save PNG</button><button id="downloadSheet">Sprite Sheet</button><button id="downloadProject">Project JSON</button><button id="importButton">Import JSON</button><input id="importProject" type="file" accept="application/json" hidden /></div>
+    </section>
+    <aside class="panel stack">
+      <div><p class="eyebrow">Project</p><input id="title" value="Untitled Sprite" /></div>
+      <div><p class="eyebrow">Frames</p><div class="stack" id="frames"></div><div class="toolbar"><button id="addFrame" class="good">Add Frame</button><button id="copyFrame">Copy Frame</button></div></div>
+      <div><p class="eyebrow">Layers</p><div class="stack" id="layers"></div><div class="toolbar"><button id="addLayer" class="good">Add Layer</button></div></div>
+      <div class="panel" style="margin:0;background:#10142b"><h3>iPad install</h3><p class="tiny">Safari → Share → Add to Home Screen. It opens like an app and keeps autosaving locally.</p></div>
+    </aside>
+  </section>
+</main>
+<script src="./app.js"></script>
+</body>
+</html>
