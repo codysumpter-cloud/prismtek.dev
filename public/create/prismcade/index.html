@@ -1,0 +1,505 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Prismcade Creator | Prismtek</title>
+    <meta
+      name="description"
+      content="Create, validate, publish, and play a first Prismcade score-platformer manifest."
+    />
+    <style>
+      :root {
+        color-scheme: dark;
+        --bg: #130a24;
+        --panel: rgba(31, 16, 58, 0.88);
+        --panel-strong: rgba(48, 24, 82, 0.96);
+        --text: #fff7ff;
+        --muted: #c9bce8;
+        --accent: #7cf7d4;
+        --accent-2: #ffcb6b;
+        --danger: #ff7a96;
+        --line: rgba(255, 255, 255, 0.16);
+        font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      }
+
+      * {
+        box-sizing: border-box;
+      }
+
+      body {
+        margin: 0;
+        min-height: 100vh;
+        background:
+          radial-gradient(circle at top left, rgba(124, 247, 212, 0.16), transparent 34rem),
+          radial-gradient(circle at bottom right, rgba(255, 203, 107, 0.14), transparent 30rem),
+          var(--bg);
+        color: var(--text);
+      }
+
+      a {
+        color: inherit;
+      }
+
+      .shell {
+        width: min(1180px, calc(100vw - 32px));
+        margin: 0 auto;
+        padding: 28px 0 56px;
+      }
+
+      .topbar {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 16px;
+        margin-bottom: 28px;
+      }
+
+      .brand {
+        display: inline-flex;
+        flex-direction: column;
+        gap: 4px;
+        text-decoration: none;
+      }
+
+      .brand strong {
+        font-size: 1.1rem;
+      }
+
+      .brand span,
+      .muted {
+        color: var(--muted);
+      }
+
+      .button,
+      button {
+        border: 1px solid var(--line);
+        border-radius: 999px;
+        background: rgba(255, 255, 255, 0.08);
+        color: var(--text);
+        cursor: pointer;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        font-weight: 800;
+        padding: 0.78rem 1rem;
+        text-decoration: none;
+        transition: transform 160ms ease, border-color 160ms ease, background 160ms ease;
+      }
+
+      .button:hover,
+      button:hover {
+        transform: translateY(-1px);
+        border-color: rgba(124, 247, 212, 0.7);
+      }
+
+      .primary {
+        background: linear-gradient(135deg, var(--accent), #8ea7ff);
+        color: #150e2b;
+      }
+
+      .hero,
+      .panel {
+        border: 1px solid var(--line);
+        border-radius: 28px;
+        background: var(--panel);
+        box-shadow: 0 24px 80px rgba(0, 0, 0, 0.25);
+      }
+
+      .hero {
+        padding: clamp(24px, 4vw, 48px);
+        margin-bottom: 22px;
+      }
+
+      .eyebrow {
+        color: var(--accent);
+        font-size: 0.78rem;
+        font-weight: 900;
+        letter-spacing: 0.16em;
+        text-transform: uppercase;
+      }
+
+      h1 {
+        font-size: clamp(2.2rem, 7vw, 5rem);
+        line-height: 0.94;
+        margin: 12px 0 18px;
+        max-width: 880px;
+      }
+
+      h2,
+      h3 {
+        margin-top: 0;
+      }
+
+      .hero-copy {
+        color: var(--muted);
+        font-size: 1.08rem;
+        line-height: 1.7;
+        max-width: 780px;
+      }
+
+      .grid {
+        display: grid;
+        gap: 18px;
+        grid-template-columns: minmax(0, 0.85fr) minmax(320px, 0.55fr);
+      }
+
+      .panel {
+        padding: 22px;
+      }
+
+      label {
+        display: grid;
+        gap: 8px;
+        font-weight: 800;
+      }
+
+      input,
+      textarea,
+      select {
+        width: 100%;
+        border: 1px solid var(--line);
+        border-radius: 16px;
+        background: rgba(0, 0, 0, 0.28);
+        color: var(--text);
+        font: inherit;
+        padding: 0.85rem 0.95rem;
+      }
+
+      textarea {
+        min-height: 520px;
+        resize: vertical;
+        font-family: "SFMono-Regular", Consolas, "Liberation Mono", monospace;
+        font-size: 0.9rem;
+        line-height: 1.55;
+      }
+
+      .form-grid {
+        display: grid;
+        gap: 14px;
+      }
+
+      .actions {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 10px;
+        margin-top: 14px;
+      }
+
+      .status {
+        border-radius: 18px;
+        background: rgba(0, 0, 0, 0.28);
+        border: 1px solid var(--line);
+        color: var(--muted);
+        min-height: 140px;
+        padding: 14px;
+        white-space: pre-wrap;
+        word-break: break-word;
+      }
+
+      .status.good {
+        border-color: rgba(124, 247, 212, 0.65);
+        color: var(--accent);
+      }
+
+      .status.bad {
+        border-color: rgba(255, 122, 150, 0.72);
+        color: var(--danger);
+      }
+
+      .chips {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 8px;
+        margin: 18px 0 0;
+      }
+
+      .chip {
+        border: 1px solid var(--line);
+        border-radius: 999px;
+        color: var(--muted);
+        padding: 0.38rem 0.7rem;
+      }
+
+      .receipt-list {
+        color: var(--muted);
+        line-height: 1.7;
+        padding-left: 1.2rem;
+      }
+
+      @media (max-width: 900px) {
+        .grid {
+          grid-template-columns: 1fr;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <div class="shell">
+      <header class="topbar">
+        <a class="brand" href="/">
+          <strong>Prismtek</strong>
+          <span>Prismcade Creator MVP</span>
+        </a>
+        <nav class="actions" aria-label="Creator links">
+          <a class="button" href="/arcade-games/">Arcade</a>
+          <a class="button" href="/projects/">Projects</a>
+          <a class="button primary" href="/prism-agent/">Buddy Chat</a>
+        </nav>
+      </header>
+
+      <main>
+        <section class="hero">
+          <span class="eyebrow">Manifest-first creator</span>
+          <h1>Create the first Prismcade cartridge.</h1>
+          <p class="hero-copy">
+            This is the tiny, safe creator shell for Prismcade. It creates a draft game, validates a
+            <strong>score-platformer-v0</strong> manifest, publishes an immutable version, and opens the trusted
+            play route.
+          </p>
+          <div class="chips">
+            <span class="chip">No arbitrary JS</span>
+            <span class="chip">No uploaded assets yet</span>
+            <span class="chip">Versioned publish flow</span>
+            <span class="chip">Playable UGC shell</span>
+          </div>
+        </section>
+
+        <section class="grid">
+          <article class="panel">
+            <h2>Creator draft</h2>
+            <div class="form-grid">
+              <label>
+                Game title
+                <input id="title" maxlength="80" value="Berry Dash" />
+              </label>
+              <label>
+                Description
+                <input id="description" maxlength="280" value="Collect berries, avoid hazards, and finish fast." />
+              </label>
+              <label>
+                Visibility on publish
+                <select id="visibility">
+                  <option value="public">Public</option>
+                  <option value="unlisted">Unlisted</option>
+                </select>
+              </label>
+              <label>
+                Game manifest JSON
+                <textarea id="manifest" spellcheck="false"></textarea>
+              </label>
+            </div>
+            <div class="actions">
+              <button id="create" class="primary" type="button">1. Create draft</button>
+              <button id="validate" type="button">2. Validate manifest</button>
+              <button id="publish" type="button">3. Publish version</button>
+              <button id="openPublished" type="button">4. Play published game</button>
+            </div>
+          </article>
+
+          <aside class="panel">
+            <h2>Receipts</h2>
+            <p class="muted">
+              Buddy note: this is the creator loop, not the final visual editor. It keeps the sharp objects locked away while the schema proves itself.
+            </p>
+            <div id="status" class="status">Ready. Create a draft to begin.</div>
+
+            <h3>What works now</h3>
+            <ul class="receipt-list">
+              <li>Create a draft creator game.</li>
+              <li>Validate the first manifest schema.</li>
+              <li>Publish immutable versions.</li>
+              <li>Play public published payloads.</li>
+              <li>Leave reports through the API.</li>
+            </ul>
+
+            <h3>Still next</h3>
+            <ul class="receipt-list">
+              <li>Grid editor instead of JSON textarea.</li>
+              <li>Persisted UGC score submission.</li>
+              <li>Version-aware leaderboard views.</li>
+              <li>Asset provenance upload flow.</li>
+            </ul>
+          </aside>
+        </section>
+      </main>
+    </div>
+
+    <script type="module">
+      const defaultManifest = {
+        schemaVersion: "prismcade-game-v0",
+        template: "score-platformer-v0",
+        title: "Berry Dash",
+        description: "Collect berries, avoid hazards, and finish fast.",
+        visibility: "draft",
+        world: {
+          width: 8,
+          height: 5,
+          tileSize: 16,
+          tiles: [
+            "........",
+            "..P..C..",
+            "........",
+            "..H..G..",
+            "########"
+          ]
+        },
+        palette: {
+          background: "midnight-grid",
+          tileset: "prismcade-basic-v0"
+        },
+        entities: [
+          { id: "player-start", type: "playerSpawn", x: 2, y: 1 },
+          { id: "berry-1", type: "collectible", x: 5, y: 1, score: 100 },
+          { id: "spike-1", type: "hazard", x: 2, y: 3 },
+          { id: "goal-1", type: "goal", x: 5, y: 3 }
+        ],
+        rules: {
+          timeLimitSeconds: 90,
+          lives: 3,
+          winCondition: "collect-all",
+          failCondition: "lives-or-time"
+        },
+        scoring: {
+          baseScore: 0,
+          collectibleScore: 100,
+          timeBonusPerSecond: 5,
+          damagePenalty: 25
+        },
+        leaderboards: [
+          {
+            mode: "default",
+            periods: ["daily", "weekly", "all-time"],
+            sort: "score-desc"
+          }
+        ],
+        permissions: {
+          allowRemix: false,
+          allowComments: true,
+          schoolSafe: true
+        }
+      };
+
+      const state = {
+        game: null,
+        version: null
+      };
+
+      const titleInput = document.querySelector("#title");
+      const descriptionInput = document.querySelector("#description");
+      const visibilityInput = document.querySelector("#visibility");
+      const manifestInput = document.querySelector("#manifest");
+      const statusBox = document.querySelector("#status");
+
+      function setStatus(message, type = "") {
+        statusBox.className = `status ${type}`.trim();
+        statusBox.textContent = message;
+      }
+
+      function readManifest() {
+        const manifest = JSON.parse(manifestInput.value);
+        manifest.title = titleInput.value.trim() || manifest.title;
+        manifest.description = descriptionInput.value.trim() || manifest.description;
+        return manifest;
+      }
+
+      async function readJson(response) {
+        const payload = await response.json().catch(() => ({}));
+        if (!response.ok || payload.ok === false) {
+          throw new Error(payload.error || `HTTP ${response.status}`);
+        }
+        return payload;
+      }
+
+      async function createDraft() {
+        const response = await fetch("/api/prismcade/games", {
+          method: "POST",
+          headers: { "content-type": "application/json" },
+          body: JSON.stringify({
+            title: titleInput.value,
+            description: descriptionInput.value,
+            template: "score-platformer-v0"
+          })
+        });
+        const payload = await readJson(response);
+        state.game = payload.game;
+        setStatus(`Draft created:\n${JSON.stringify(payload.game, null, 2)}`, "good");
+      }
+
+      async function validateManifest() {
+        const manifest = readManifest();
+        const response = await fetch("/api/prismcade/validate", {
+          method: "POST",
+          headers: { "content-type": "application/json" },
+          body: JSON.stringify({ manifest })
+        });
+        const payload = await response.json();
+        if (!response.ok || payload.ok === false) {
+          setStatus(`Validation failed:\n${JSON.stringify(payload.validation?.errors || payload, null, 2)}`, "bad");
+          return false;
+        }
+        setStatus(`Manifest valid:\n${JSON.stringify(payload.validation.manifest, null, 2)}`, "good");
+        return true;
+      }
+
+      async function publishVersion() {
+        if (!state.game) {
+          await createDraft();
+        }
+        const manifest = readManifest();
+        const response = await fetch(`/api/prismcade/games/${encodeURIComponent(state.game.id)}/publish`, {
+          method: "POST",
+          headers: { "content-type": "application/json" },
+          body: JSON.stringify({
+            visibility: visibilityInput.value,
+            manifest
+          })
+        });
+        const payload = await readJson(response);
+        state.game = payload.game;
+        state.version = payload.version;
+        setStatus(`Published and ready to play:\n${JSON.stringify(payload, null, 2)}`, "good");
+      }
+
+      function openPublished() {
+        if (!state.game?.slug) {
+          setStatus("Publish a public version before opening the play route.", "bad");
+          return;
+        }
+        window.open(`/play/ugc/${encodeURIComponent(state.game.slug)}`, "_blank", "noopener,noreferrer");
+      }
+
+      manifestInput.value = JSON.stringify(defaultManifest, null, 2);
+      titleInput.addEventListener("input", () => {
+        try {
+          const manifest = JSON.parse(manifestInput.value);
+          manifest.title = titleInput.value;
+          manifest.description = descriptionInput.value;
+          manifestInput.value = JSON.stringify(manifest, null, 2);
+        } catch {
+          // Leave manual JSON edits alone until validation.
+        }
+      });
+      descriptionInput.addEventListener("input", () => {
+        try {
+          const manifest = JSON.parse(manifestInput.value);
+          manifest.description = descriptionInput.value;
+          manifestInput.value = JSON.stringify(manifest, null, 2);
+        } catch {
+          // Leave manual JSON edits alone until validation.
+        }
+      });
+
+      document.querySelector("#create").addEventListener("click", () => {
+        createDraft().catch((error) => setStatus(error.message, "bad"));
+      });
+      document.querySelector("#validate").addEventListener("click", () => {
+        validateManifest().catch((error) => setStatus(error.message, "bad"));
+      });
+      document.querySelector("#publish").addEventListener("click", () => {
+        publishVersion().catch((error) => setStatus(error.message, "bad"));
+      });
+      document.querySelector("#openPublished").addEventListener("click", openPublished);
+    </script>
+  </body>
+</html>
