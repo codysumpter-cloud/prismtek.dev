@@ -1,0 +1,98 @@
+{
+  "version": 2,
+  "documentShortcuts": [
+    {
+      "id": "runbook",
+      "name": "Runbook",
+      "path": "RUNBOOK.md",
+      "description": "Canonical setup, validation, recovery, and deployment workflow."
+    },
+    {
+      "id": "runtime-boundary",
+      "name": "Runtime Boundary",
+      "path": "docs/RUNTIME_BOUNDARY.md",
+      "description": "Truthful claim rules for local runtime, Pages, and GitHub Pages."
+    },
+    {
+      "id": "cloudflare-pages",
+      "name": "Cloudflare Pages Deploy",
+      "path": "docs/CLOUDFARE_PAGES_DEPLOY.md",
+      "description": "Deployment instructions and boundaries for Cloudflare Pages."
+    },
+    {
+      "id": "github-pages",
+      "name": "GitHub Pages Deploy",
+      "path": "docs/GITHUB_PAGES_DEPLOY.md",
+      "description": "Static docs deployment instructions for GitHub Pages."
+    },
+    {
+      "id": "arcade-architecture",
+      "name": "Arcade Architecture",
+      "path": "docs/ARCADE_ARCHITECTURE.md",
+      "description": "Pages + Worker split for Pixel Snake live services."
+    }
+  ],
+  "validationActions": [
+    {
+      "id": "runtime-doctor",
+      "name": "Runtime doctor",
+      "command": "python3 scripts/runtime_doctor.py",
+      "description": "Validate required files, binaries, and manifest references."
+    },
+    {
+      "id": "openclaw-status",
+      "name": "OpenClaw status",
+      "command": "python3 scripts/openclaw_status.py",
+      "description": "Probe the local OpenClaw gateway from the repo-owned environment."
+    },
+    {
+      "id": "smoke-test",
+      "name": "Smoke test",
+      "command": "python3 scripts/smoke_test.py --base-url http://127.0.0.1:8787 --skip-openclaw",
+      "description": "Validate the local site runtime and API endpoints."
+    },
+    {
+      "id": "site-check",
+      "name": "Type check",
+      "command": "npm run check",
+      "description": "Run the TypeScript validation pass."
+    },
+    {
+      "id": "site-tests",
+      "name": "Site tests",
+      "command": "npm test",
+      "description": "Run the site function regression suite."
+    }
+  ],
+  "runtimeProfiles": [
+    {
+      "id": "codespaces",
+      "name": "Codespaces profile",
+      "command": "python3 scripts/run-stack.py --profile codespaces",
+      "description": "Boot the repo-owned stack inside GitHub Codespaces."
+    },
+    {
+      "id": "local",
+      "name": "Local Docker profile",
+      "command": "python3 scripts/run-stack.py --profile local",
+      "description": "Boot the repo-owned stack inside local Docker or a devcontainer."
+    }
+  ],
+  "skillActions": [
+    {
+      "skillId": "bootstrap-runtime",
+      "command": "bash scripts/bootstrap-local.sh",
+      "description": "Prepare the local repo-owned runtime environment."
+    },
+    {
+      "skillId": "bootstrap-codespaces",
+      "command": "bash scripts/bootstrap-codespaces.sh",
+      "description": "Prepare the Codespaces runtime environment."
+    },
+    {
+      "skillId": "build-docs",
+      "command": "npm run docs:build",
+      "description": "Generate the static docs artifact for GitHub Pages."
+    }
+  ]
+}

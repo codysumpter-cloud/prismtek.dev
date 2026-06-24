@@ -1,0 +1,374 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no" />
+<title>Prismcade World Builder</title>
+<style>
+  :root{
+    --bg:#0d1018; --panel:#151a27; --panel2:#1f2638; --line:#303a56;
+    --ink:#f7f7ff; --muted:#aeb7d2; --accent:#5ee7ff; --good:#7cff9b;
+    --warn:#ffd166; --hot:#ff5e78;
+  }
+  *{box-sizing:border-box;}
+  html,body{height:100%;margin:0;}
+  body{
+    background:var(--bg); color:var(--ink); overflow:hidden;
+    font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
+    -webkit-user-select:none; user-select:none; touch-action:none;
+  }
+  #stage{position:fixed; inset:0; display:block;}
+  canvas{display:block; image-rendering:pixelated; image-rendering:crisp-edges;}
+
+  #topbar{
+    position:fixed; top:0; left:0; right:0; height:52px; z-index:20;
+    display:flex; align-items:center; gap:10px; padding:0 12px;
+    background:linear-gradient(180deg,rgba(13,16,24,.96),rgba(13,16,24,.78));
+    border-bottom:1px solid var(--line); backdrop-filter:blur(6px);
+  }
+  .brand{font-weight:800; letter-spacing:.04em; color:var(--accent); white-space:nowrap; line-height:1.05;}
+  .brand small{display:block; font-size:9px; color:var(--muted); letter-spacing:.18em; font-weight:600;}
+  #worldName{background:#0b0e15; border:1px solid var(--line); color:var(--ink);
+    font:inherit; font-size:13px; padding:7px 9px; border-radius:6px; width:200px;}
+  .seg{display:flex; border:1px solid var(--line); border-radius:8px; overflow:hidden;}
+  .seg button{background:transparent; color:var(--muted); border:0; font:inherit; font-weight:700; padding:8px 16px; cursor:pointer;}
+  .seg button[data-on="true"]{background:var(--accent); color:#04121a;}
+  .spacer{flex:1;}
+  .btn{background:#0b0e15; color:var(--ink); border:1px solid var(--line); border-radius:7px; font:inherit; font-weight:700; padding:8px 12px; cursor:pointer; white-space:nowrap;}
+  .btn:hover{border-color:var(--accent); color:var(--accent);}
+  .zoom{display:flex; align-items:center; gap:6px; color:var(--muted); font-size:12px;}
+  .zoom .btn{padding:6px 11px;}
+  .menuwrap{position:relative;}
+  .menu{position:absolute; right:0; top:46px; background:var(--panel); border:1px solid var(--line); border-radius:9px; padding:6px; min-width:210px; display:none; box-shadow:0 12px 30px rgba(0,0,0,.5);}
+  .menu.open{display:block;}
+  .menu button{display:block; width:100%; text-align:left; background:transparent; color:var(--ink); border:0; font:inherit; padding:9px 10px; border-radius:6px; cursor:pointer;}
+  .menu button:hover{background:var(--panel2); color:var(--accent);}
+  .menu .sep{height:1px; background:var(--line); margin:5px 4px;}
+
+  #tray{position:fixed; left:12px; top:64px; bottom:64px; width:228px; z-index:15;
+    background:var(--panel); border:1px solid var(--line); border-radius:12px; display:flex; flex-direction:column; overflow:hidden;}
+  .tabs{display:flex; border-bottom:1px solid var(--line);}
+  .tabs button{flex:1; background:transparent; color:var(--muted); border:0; font:inherit; font-weight:700; font-size:11px; padding:11px 4px; cursor:pointer; letter-spacing:.04em;}
+  .tabs button[data-on="true"]{color:var(--accent); box-shadow:inset 0 -2px 0 var(--accent);}
+  .trayhead{padding:10px 12px 4px; font-size:10px; letter-spacing:.16em; color:var(--muted); text-transform:uppercase;}
+  .grid{display:grid; grid-template-columns:repeat(3,1fr); gap:8px; padding:8px 12px 14px; overflow:auto;}
+  .swatch{position:relative; aspect-ratio:1; background:#0b0e15; border:1px solid var(--line); border-radius:8px; cursor:pointer; display:flex; align-items:center; justify-content:center; padding:5px;}
+  .swatch canvas{width:100%; height:100%; object-fit:contain; image-rendering:pixelated;}
+  .swatch:hover{border-color:var(--muted);}
+  .swatch[data-on="true"]{border-color:var(--accent); box-shadow:0 0 0 2px rgba(94,231,255,.25);}
+  .toolrow{display:flex; gap:6px; padding:8px 12px; border-top:1px solid var(--line);}
+  .toolrow .btn{flex:1; padding:8px 4px; font-size:11px;}
+  .toolrow .btn[data-on="true"]{border-color:var(--accent); color:var(--accent);}
+
+  #inspector{position:fixed; right:12px; top:64px; width:208px; z-index:15;
+    background:var(--panel); border:1px solid var(--line); border-radius:12px; padding:12px; display:none;}
+  #inspector h3{margin:0 0 8px; font-size:12px; letter-spacing:.06em; color:var(--accent);}
+  #inspector .row{display:flex; align-items:center; justify-content:space-between; gap:8px; margin:9px 0; font-size:12px; color:var(--muted);}
+  #inspector input[type=text]{width:118px; background:#0b0e15; border:1px solid var(--line); color:var(--ink); font:inherit; font-size:12px; padding:6px; border-radius:5px;}
+  .toggle{width:42px; height:24px; border-radius:14px; background:#0b0e15; border:1px solid var(--line); position:relative; cursor:pointer; flex:none;}
+  .toggle .knob{position:absolute; top:2px; left:2px; width:18px; height:18px; border-radius:50%; background:var(--muted); transition:.12s;}
+  .toggle[data-on="true"]{border-color:var(--accent);}
+  .toggle[data-on="true"] .knob{left:20px; background:var(--accent);}
+
+  #hint{position:fixed; left:50%; bottom:14px; transform:translateX(-50%); z-index:15;
+    background:rgba(21,26,39,.92); border:1px solid var(--line); border-radius:999px; padding:9px 18px; font-size:12px; color:var(--muted); white-space:nowrap; max-width:92vw; overflow:hidden; text-overflow:ellipsis;}
+  #hint b{color:var(--ink);}
+  #toast{position:fixed; left:50%; top:64px; transform:translateX(-50%); z-index:30; background:var(--good); color:#04140a; font-weight:800; padding:8px 16px; border-radius:8px; opacity:0; transition:.2s; pointer-events:none;}
+  @media (max-width:720px){ #worldName{width:108px;} .brand small{display:none;} #inspector{top:auto; bottom:64px;} }
+</style>
+</head>
+<body>
+<canvas id="stage"></canvas>
+
+<div id="topbar">
+  <div class="brand">PRISMCADE<small>WORLD BUILDER</small></div>
+  <input id="worldName" type="text" value="Untitled World" aria-label="World name" />
+  <div class="seg"><button id="modeBuild" data-on="true">Build</button><button id="modePlay">Play</button></div>
+  <button id="avatarBtn" class="btn">Drop avatar in</button>
+  <div class="spacer"></div>
+  <div class="zoom"><button class="btn" id="zoomOut">−</button><span id="zoomLabel">2×</span><button class="btn" id="zoomIn">+</button></div>
+  <div class="menuwrap">
+    <button class="btn" id="menuBtn">⋯</button>
+    <div class="menu" id="menu">
+      <button id="mExport">Save world to file</button>
+      <button id="mImport">Open world from file</button>
+      <div class="sep"></div>
+      <button id="mClear">Clear everything</button>
+    </div>
+  </div>
+</div>
+
+<div id="tray">
+  <div class="tabs">
+    <button data-cat="tile" data-on="true">Floor</button>
+    <button data-cat="prop">Props</button>
+    <button data-cat="char">People</button>
+  </div>
+  <div class="trayhead" id="trayHead">Floor tiles</div>
+  <div class="grid" id="trayGrid"></div>
+  <div class="toolrow">
+    <button class="btn" id="toolPlace" data-on="true">Place</button>
+    <button class="btn" id="toolSelect">Select</button>
+    <button class="btn" id="toolErase">Erase</button>
+  </div>
+</div>
+
+<div id="inspector">
+  <h3>Selected</h3>
+  <div class="row"><span>Name</span><input id="insName" type="text" /></div>
+  <div class="row"><span>Blocks movement</span><div class="toggle" id="insSolid"><div class="knob"></div></div></div>
+  <button class="btn" id="insDelete" style="width:100%; margin-top:6px; border-color:var(--hot); color:var(--hot);">Delete</button>
+</div>
+
+<div id="hint"></div>
+<div id="toast"></div>
+
+<script>
+"use strict";
+const TILE = 16, COLS = 96, ROWS = 72;
+const cv = document.getElementById("stage");
+const ctx = cv.getContext("2d");
+const $ = (id) => document.getElementById(id);
+
+/* ---- assets: real sprites drawn at native pixel resolution ---- */
+const ASSETS = [
+  tile("grass","Grass",(c)=>{fill(c,"#3f7d3a");speck(c,"#4e9145",26);speck(c,"#356b32",18);}),
+  tile("path","Path",(c)=>{fill(c,"#b79b6a");speck(c,"#cab079",22);speck(c,"#9c8254",16);}),
+  tile("water","Water",(c)=>{fill(c,"#2a5fb0");for(let y=2;y<16;y+=5)px(c,1,y,14,1,"#3f7fd0");speck(c,"#5fa0e8",10);}),
+  tile("stone","Stone",(c)=>{fill(c,"#5d6478");grid(c,"#474d5e");speck(c,"#6c7488",14);}),
+  tile("sand","Sand",(c)=>{fill(c,"#d9c48a");speck(c,"#e7d6a4",24);speck(c,"#c4ab6f",14);}),
+  prop("tree","Tree",16,32,true,(c)=>{px(c,7,20,2,12,"#5b3a22");blob(c,8,10,9,"#2f6e34");blob(c,8,10,7,"#3c8a40");dot(c,5,8,"#4ea64f");dot(c,11,7,"#4ea64f");}),
+  prop("bush","Bush",16,16,true,(c)=>{blob(c,8,10,6,"#2f6e34");blob(c,8,10,4,"#3c8a40");dot(c,6,8,"#56b257");}),
+  prop("rock","Rock",16,16,true,(c)=>{ellipse(c,8,11,6,4,"#737a8c");ellipse(c,8,10,5,3,"#878fa3");px(c,6,9,2,1,"#9aa2b6");}),
+  prop("chest","Chest",16,16,true,(c)=>{px(c,3,7,10,7,"#7a4a22");px(c,3,7,10,3,"#96602f");px(c,3,9,10,1,"#caa24a");px(c,7,9,2,3,"#caa24a");}),
+  prop("flower","Flowers",16,16,false,(c)=>{px(c,7,9,2,5,"#3c8a40");dot(c,8,7,"#ff6f8d");dot(c,5,9,"#ffd166");dot(c,11,10,"#5fa0e8");}),
+  prop("lamp","Lamp",16,32,true,(c)=>{px(c,7,8,2,22,"#3a4153");px(c,5,4,6,6,"#1f2638");px(c,6,5,4,4,"#ffd166");}),
+  prop("fence","Fence",16,16,true,(c)=>{px(c,2,5,2,9,"#7a5630");px(c,12,5,2,9,"#7a5630");px(c,1,7,14,2,"#8d6638");px(c,1,11,14,2,"#8d6638");}),
+  prop("sign","Sign",16,16,false,(c)=>{px(c,7,8,2,7,"#6b4a28");px(c,3,3,10,6,"#a9803f");px(c,4,5,8,1,"#5b3a1e");px(c,4,7,6,1,"#5b3a1e");}),
+  char("hero","Hero",(c)=>{px(c,5,2,6,5,"#e9b27a");px(c,4,1,8,3,"#5b3a22");px(c,5,7,6,8,"#5ee7ff");px(c,5,15,2,6,"#2f3a52");px(c,9,15,2,6,"#2f3a52");px(c,3,8,2,5,"#e9b27a");px(c,11,8,2,5,"#e9b27a");}),
+  char("slime","Slime",(c)=>{ellipse(c,8,15,7,5,"#4caa6a");ellipse(c,8,13,6,5,"#5fc47f");dot(c,6,12,"#08210f");dot(c,10,12,"#08210f");}),
+];
+
+function blank(w,h){const c=document.createElement("canvas");c.width=w;c.height=h;return c;}
+function tile(id,name,draw){return mk(id,name,"tile",TILE,TILE,false,draw);}
+function prop(id,name,w,h,solid,draw){return mk(id,name,"prop",w,h,solid,draw);}
+function char(id,name,draw){return mk(id,name,"char",TILE,24,true,draw);}
+function mk(id,name,cat,w,h,solid,draw){const c=blank(w,h),cc=c.getContext("2d");draw(cc);return {id,name,cat,w,h,solid,canvas:c};}
+function fill(c,col){c.fillStyle=col;c.fillRect(0,0,c.canvas.width,c.canvas.height);}
+function px(c,x,y,w,h,col){c.fillStyle=col;c.fillRect(x,y,w,h);}
+function dot(c,x,y,col){c.fillStyle=col;c.fillRect(x,y,2,2);}
+function speck(c,col,n){c.fillStyle=col;for(let i=0;i<n;i++)c.fillRect((Math.random()*16)|0,(Math.random()*16)|0,1,1);}
+function grid(c,col){c.strokeStyle=col;c.lineWidth=1;c.strokeRect(.5,.5,15,15);c.beginPath();c.moveTo(0,8.5);c.lineTo(16,8.5);c.moveTo(8.5,0);c.lineTo(8.5,16);c.stroke();}
+function blob(c,cx,cy,r,col){c.fillStyle=col;c.beginPath();c.arc(cx,cy,r,0,7);c.fill();}
+function ellipse(c,cx,cy,rx,ry,col){c.fillStyle=col;c.beginPath();c.ellipse(cx,cy,rx,ry,0,0,7);c.fill();}
+const assetById = Object.fromEntries(ASSETS.map(a=>[a.id,a]));
+
+/* ---- state (in memory; Save/Open writes files, no autosave) ---- */
+const state = {
+  mode:"build", tool:"place", cat:"tile", activeAsset:"grass",
+  cam:{x:COLS*TILE/2-300, y:ROWS*TILE/2-220}, zoom:2,
+  ground:new Map(), objects:[], avatar:null, avatarAsset:"hero",
+  selected:null, pointer:{x:0,y:0,inside:false}, drag:null,
+};
+const keys = new Set();
+let uid = 1;
+
+function resize(){cv.width=innerWidth*devicePixelRatio;cv.height=innerHeight*devicePixelRatio;ctx.setTransform(devicePixelRatio,0,0,devicePixelRatio,0,0);ctx.imageSmoothingEnabled=false;}
+addEventListener("resize",resize); resize();
+function screenToWorld(sx,sy){return {x:sx/state.zoom+state.cam.x, y:sy/state.zoom+state.cam.y};}
+function snap(v){return Math.floor(v/TILE)*TILE;}
+function clamp(v,a,b){return Math.max(a,Math.min(b,v));}
+
+function draw(){
+  ctx.imageSmoothingEnabled=false;
+  ctx.fillStyle="#0a0c12"; ctx.fillRect(0,0,innerWidth,innerHeight);
+  const z=state.zoom, cam=state.cam;
+  ctx.save(); ctx.translate(-cam.x*z,-cam.y*z); ctx.scale(z,z);
+  ctx.fillStyle="#11151f"; ctx.fillRect(0,0,COLS*TILE,ROWS*TILE);
+  const x0=Math.max(0,Math.floor(cam.x/TILE)), y0=Math.max(0,Math.floor(cam.y/TILE));
+  const x1=Math.min(COLS,Math.ceil((cam.x+innerWidth/z)/TILE)), y1=Math.min(ROWS,Math.ceil((cam.y+innerHeight/z)/TILE));
+  for(let cy=y0;cy<y1;cy++)for(let cx=x0;cx<x1;cx++){const id=state.ground.get(cx+","+cy);if(id)ctx.drawImage(assetById[id].canvas,cx*TILE,cy*TILE);}
+  if(state.mode==="build"){
+    ctx.strokeStyle="rgba(94,231,255,.07)"; ctx.lineWidth=1/z;
+    for(let cx=x0;cx<=x1;cx++){ctx.beginPath();ctx.moveTo(cx*TILE,y0*TILE);ctx.lineTo(cx*TILE,y1*TILE);ctx.stroke();}
+    for(let cy=y0;cy<=y1;cy++){ctx.beginPath();ctx.moveTo(x0*TILE,cy*TILE);ctx.lineTo(x1*TILE,cy*TILE);ctx.stroke();}
+  }
+  const list=state.objects.slice().sort((a,b)=>(a.y+assetById[a.assetId].h)-(b.y+assetById[b.assetId].h));
+  for(const o of list){const a=assetById[o.assetId];ctx.drawImage(a.canvas,o.x,o.y);
+    if(state.selected===o){ctx.strokeStyle="#5ee7ff";ctx.lineWidth=1/z;ctx.strokeRect(o.x-.5,o.y-.5,a.w+1,a.h+1);}}
+  if(state.avatar){const a=assetById[state.avatarAsset];ctx.drawImage(a.canvas,Math.round(state.avatar.x),Math.round(state.avatar.y));}
+  if(state.mode==="build"&&state.tool==="place"&&state.pointer.inside&&state.activeAsset){
+    const a=assetById[state.activeAsset], w=screenToWorld(state.pointer.x,state.pointer.y);
+    const gx=snap(w.x), gy=a.cat==="tile"?snap(w.y):snap(w.y)-(a.h-TILE);
+    ctx.globalAlpha=.55; ctx.drawImage(a.canvas,gx,gy); ctx.globalAlpha=1;
+    ctx.strokeStyle="rgba(94,231,255,.8)";ctx.lineWidth=1/z;ctx.strokeRect(gx+.5,gy+.5,a.w-1,a.h-1);
+  }
+  ctx.restore();
+  ctx.strokeStyle="rgba(94,231,255,.25)";ctx.lineWidth=2;ctx.strokeRect(-cam.x*z,-cam.y*z,COLS*TILE*z,ROWS*TILE*z);
+}
+
+let last=performance.now();
+function frame(now){
+  const dt=Math.min(.05,(now-last)/1000); last=now;
+  if(state.mode==="play"&&state.avatar){
+    const sp=120; let vx=0,vy=0;
+    if(keys.has("w")||keys.has("arrowup"))vy-=1;
+    if(keys.has("s")||keys.has("arrowdown"))vy+=1;
+    if(keys.has("a")||keys.has("arrowleft"))vx-=1;
+    if(keys.has("d")||keys.has("arrowright"))vx+=1;
+    const len=Math.hypot(vx,vy)||1, a=assetById[state.avatarAsset];
+    moveAvatar(vx/len*sp*dt,0,a); moveAvatar(0,vy/len*sp*dt,a);
+    state.cam.x=clamp(state.avatar.x+a.w/2-innerWidth/state.zoom/2,0,Math.max(0,COLS*TILE-innerWidth/state.zoom));
+    state.cam.y=clamp(state.avatar.y+a.h/2-innerHeight/state.zoom/2,0,Math.max(0,ROWS*TILE-innerHeight/state.zoom));
+  } else if(state.mode==="build"){
+    const sp=320*dt;
+    if(keys.has("w")||keys.has("arrowup"))state.cam.y-=sp;
+    if(keys.has("s")||keys.has("arrowdown"))state.cam.y+=sp;
+    if(keys.has("a")||keys.has("arrowleft"))state.cam.x-=sp;
+    if(keys.has("d")||keys.has("arrowright"))state.cam.x+=sp;
+  }
+  draw(); requestAnimationFrame(frame);
+}
+function moveAvatar(dx,dy,a){
+  if(!dx&&!dy)return; const nx=state.avatar.x+dx, ny=state.avatar.y+dy;
+  const box={x:nx,y:ny+a.h*0.5,w:a.w,h:a.h*0.5};
+  for(const o of state.objects){const oa=assetById[o.assetId];if(!(o.solid??oa.solid))continue;
+    const ob={x:o.x,y:o.y+oa.h*0.4,w:oa.w,h:oa.h*0.6};
+    if(box.x<ob.x+ob.w&&box.x+box.w>ob.x&&box.y<ob.y+ob.h&&box.y+box.h>ob.y)return;}
+  state.avatar.x=clamp(nx,0,COLS*TILE-a.w); state.avatar.y=clamp(ny,0,ROWS*TILE-a.h);
+}
+
+function localXY(e){const r=cv.getBoundingClientRect();const t=e.touches&&e.touches[0]?e.touches[0]:e;return {x:t.clientX-r.left,y:t.clientY-r.top};}
+function objectAt(wx,wy){for(let i=state.objects.length-1;i>=0;i--){const o=state.objects[i],a=assetById[o.assetId];if(wx>=o.x&&wx<o.x+a.w&&wy>=o.y&&wy<o.y+a.h)return o;}return null;}
+function onDown(e){
+  if(e.target.closest("#topbar,#tray,#inspector,.menu"))return;
+  e.preventDefault();
+  const p=localXY(e); state.pointer={x:p.x,y:p.y,inside:true};
+  const w=screenToWorld(p.x,p.y);
+  if(state.mode==="play")return;
+  if(state.tool==="place"&&state.activeAsset){
+    const a=assetById[state.activeAsset];
+    if(a.cat==="tile"){state.drag={kind:"paint"};paintTile(w);} else placeObject(a,w);
+  } else if(state.tool==="select"){
+    const o=objectAt(w.x,w.y);
+    if(o){selectObject(o);state.drag={kind:"move",ox:w.x-o.x,oy:w.y-o.y,obj:o};}
+    else{selectObject(null);state.drag={kind:"pan",px:p.x,py:p.y,cx:state.cam.x,cy:state.cam.y};}
+  } else if(state.tool==="erase"){eraseAt(w);state.drag={kind:"erase"};}
+}
+function onMove(e){
+  const p=localXY(e); state.pointer={x:p.x,y:p.y,inside:true};
+  const w=screenToWorld(p.x,p.y), d=state.drag; if(!d)return; e.preventDefault();
+  if(d.kind==="paint")paintTile(w);
+  else if(d.kind==="erase")eraseAt(w);
+  else if(d.kind==="move"){d.obj.x=snap(w.x-d.ox);d.obj.y=snap(w.y-d.oy);}
+  else if(d.kind==="pan"){state.cam.x=d.cx-(p.x-d.px)/state.zoom;state.cam.y=d.cy-(p.y-d.py)/state.zoom;}
+}
+function onUp(){state.drag=null;}
+cv.addEventListener("mousedown",onDown); addEventListener("mousemove",onMove); addEventListener("mouseup",onUp);
+cv.addEventListener("touchstart",onDown,{passive:false}); addEventListener("touchmove",onMove,{passive:false}); addEventListener("touchend",onUp);
+cv.addEventListener("mouseleave",()=>state.pointer.inside=false);
+
+function paintTile(w){const cx=Math.floor(w.x/TILE),cy=Math.floor(w.y/TILE);if(cx<0||cy<0||cx>=COLS||cy>=ROWS)return;state.ground.set(cx+","+cy,state.activeAsset);}
+function placeObject(a,w){state.objects.push({id:uid++,assetId:a.id,x:snap(w.x),y:snap(w.y)-(a.h-TILE)});}
+function eraseAt(w){const o=objectAt(w.x,w.y);if(o){state.objects=state.objects.filter(x=>x!==o);if(state.selected===o)selectObject(null);return;}const cx=Math.floor(w.x/TILE),cy=Math.floor(w.y/TILE);state.ground.delete(cx+","+cy);}
+
+function selectObject(o){
+  state.selected=o; const ins=$("inspector");
+  if(!o){ins.style.display="none";return;}
+  ins.style.display="block"; $("insName").value=o.name||assetById[o.assetId].name;
+  $("insSolid").dataset.on=String(o.solid??assetById[o.assetId].solid);
+}
+$("insName").addEventListener("input",e=>{if(state.selected)state.selected.name=e.target.value;});
+$("insSolid").addEventListener("click",()=>{if(!state.selected)return;const cur=state.selected.solid??assetById[state.selected.assetId].solid;state.selected.solid=!cur;$("insSolid").dataset.on=String(!cur);});
+$("insDelete").addEventListener("click",()=>{if(!state.selected)return;state.objects=state.objects.filter(x=>x!==state.selected);selectObject(null);});
+
+function buildTray(){
+  const g=$("trayGrid"); g.innerHTML="";
+  $("trayHead").textContent={tile:"Floor tiles",prop:"Props & objects",char:"People & avatars"}[state.cat];
+  for(const a of ASSETS.filter(x=>x.cat===state.cat)){
+    const s=document.createElement("div"); s.className="swatch"; s.dataset.on=String(state.activeAsset===a.id&&state.tool==="place"); s.title=a.name;
+    const c=document.createElement("canvas"); c.width=a.w; c.height=a.h; c.getContext("2d").drawImage(a.canvas,0,0); s.appendChild(c);
+    s.addEventListener("click",()=>{state.activeAsset=a.id;setTool("place");buildTray();});
+    g.appendChild(s);
+  }
+}
+document.querySelectorAll(".tabs button").forEach(b=>b.addEventListener("click",()=>{
+  document.querySelectorAll(".tabs button").forEach(x=>x.dataset.on="false"); b.dataset.on="true"; state.cat=b.dataset.cat; buildTray();
+}));
+function setTool(t){state.tool=t;["Place","Select","Erase"].forEach(n=>$("tool"+n).dataset.on=String(t===n.toLowerCase()));if(t!=="select")selectObject(null);buildTray();updateHint();}
+$("toolPlace").addEventListener("click",()=>setTool("place"));
+$("toolSelect").addEventListener("click",()=>setTool("select"));
+$("toolErase").addEventListener("click",()=>setTool("erase"));
+
+function setMode(m){
+  state.mode=m; $("modeBuild").dataset.on=String(m==="build"); $("modePlay").dataset.on=String(m==="play");
+  $("tray").style.display=m==="build"?"flex":"none";
+  if(m==="play"){selectObject(null);if(!state.avatar)dropAvatar();}
+  updateHint();
+}
+$("modeBuild").addEventListener("click",()=>setMode("build"));
+$("modePlay").addEventListener("click",()=>setMode("play"));
+function dropAvatar(){state.avatarAsset=state.cat==="char"?state.activeAsset:"hero";const ax=Math.round(state.cam.x+innerWidth/state.zoom/2),ay=Math.round(state.cam.y+innerHeight/state.zoom/2);state.avatar={x:ax,y:ay,vx:0,vy:0};updateAvatarBtn();}
+function updateAvatarBtn(){$("avatarBtn").textContent=state.avatar?"Remove avatar":"Drop avatar in";}
+$("avatarBtn").addEventListener("click",()=>{if(state.avatar){state.avatar=null;if(state.mode==="play")setMode("build");}else dropAvatar();updateAvatarBtn();});
+function setZoom(z){state.zoom=clamp(z,1,5);$("zoomLabel").textContent=state.zoom+"×";}
+$("zoomIn").addEventListener("click",()=>setZoom(state.zoom+1));
+$("zoomOut").addEventListener("click",()=>setZoom(state.zoom-1));
+cv.addEventListener("wheel",e=>{e.preventDefault();setZoom(state.zoom+(e.deltaY<0?1:-1));},{passive:false});
+
+addEventListener("keydown",e=>{
+  if(e.target.matches("input,textarea"))return;
+  keys.add(e.key.toLowerCase());
+  if(e.key==="Delete"||e.key==="Backspace"){if(state.selected){state.objects=state.objects.filter(x=>x!==state.selected);selectObject(null);}}
+  if(e.key==="Escape"){selectObject(null);$("menu").classList.remove("open");}
+});
+addEventListener("keyup",e=>keys.delete(e.key.toLowerCase()));
+
+$("menuBtn").addEventListener("click",()=>$("menu").classList.toggle("open"));
+addEventListener("click",e=>{if(!e.target.closest(".menuwrap"))$("menu").classList.remove("open");});
+function slugify(s){return (s||"").toLowerCase().trim().replace(/[^a-z0-9]+/g,"-").replace(/^-|-$/g,"")||"untitled-world";}
+function buildScene(){
+  const slug=slugify($("worldName").value);
+  return {schemaVersion:"prismcade-world-scene-v0",id:slug,title:$("worldName").value.trim()||"Untitled World",
+    worldSize:{width:COLS*TILE,height:ROWS*TILE},gridSize:TILE,builderStart:{x:Math.round(state.cam.x),y:Math.round(state.cam.y)},
+    avatarStart:state.avatar?{x:Math.round(state.avatar.x),y:Math.round(state.avatar.y),asset:state.avatarAsset}:null,
+    ground:[...state.ground].map(([k,id])=>{const [cx,cy]=k.split(",").map(Number);return {cx,cy,asset:id};}),
+    objects:state.objects.map(o=>{const a=assetById[o.assetId];return {id:o.id,asset:o.assetId,name:o.name||a.name,x:o.x,y:o.y,solid:o.solid??a.solid};}),
+    receipts:["editor:apps/prismcade-creator/world-builder.html","assets:builtin-placeholder-sprites"]};
+}
+function buildManifest(s){return {schemaVersion:"prismcade-game-v0",id:s.id,title:s.title,slug:s.id,path:`games/${s.id}`,
+  entrypoint:`games/${s.id}/index.html`,runtime:"static-canvas",status:"creator-prototype",arcadeRole:"user-generated-world",
+  tags:["prismcade","ugc","world-builder","local-first"],platforms:{web:"prototype",macos:"web-bridge",ios:"web-bridge",windows:"web-bridge"},
+  creator:{sceneSchema:s.schemaVersion,sceneObjectCount:s.objects.length,source:"apps/prismcade-creator/world-builder.html"}};}
+function download(name,obj){const b=new Blob([JSON.stringify(obj,null,2)+"\n"],{type:"application/json"});const a=document.createElement("a");a.href=URL.createObjectURL(b);a.download=name;a.click();URL.revokeObjectURL(a.href);}
+$("mExport").addEventListener("click",()=>{const s=buildScene();download(s.id+".scene.json",s);download(s.id+".manifest.json",buildManifest(s));toast("World saved");$("menu").classList.remove("open");});
+$("mImport").addEventListener("click",()=>{const i=document.createElement("input");i.type="file";i.accept="application/json,.json";i.onchange=()=>{const f=i.files[0];if(!f)return;const r=new FileReader();r.onload=()=>{try{loadScene(JSON.parse(r.result));toast("World loaded");}catch(_){toast("Couldn't read that file");}};r.readAsText(f);};i.click();$("menu").classList.remove("open");});
+$("mClear").addEventListener("click",()=>{state.ground.clear();state.objects=[];state.avatar=null;selectObject(null);updateAvatarBtn();toast("Cleared");$("menu").classList.remove("open");});
+function loadScene(s){
+  if(!s||s.schemaVersion!=="prismcade-world-scene-v0")throw new Error("bad");
+  $("worldName").value=s.title||"Untitled World";
+  state.ground.clear();(s.ground||[]).forEach(g=>{if(assetById[g.asset])state.ground.set(g.cx+","+g.cy,g.asset);});
+  state.objects=(s.objects||[]).filter(o=>assetById[o.asset]).map(o=>({id:uid++,assetId:o.asset,x:o.x,y:o.y,name:o.name,solid:o.solid}));
+  state.avatar=s.avatarStart?{x:s.avatarStart.x,y:s.avatarStart.y,vx:0,vy:0}:null;
+  if(s.avatarStart&&s.avatarStart.asset)state.avatarAsset=s.avatarStart.asset;
+  if(s.builderStart){state.cam.x=s.builderStart.x;state.cam.y=s.builderStart.y;}
+  updateAvatarBtn();
+}
+
+function updateHint(){
+  const h=$("hint");
+  if(state.mode==="play"){h.innerHTML="<b>Play</b> · WASD or arrows to walk your world · switch to <b>Build</b> to keep editing";return;}
+  if(state.tool==="select"){h.innerHTML="<b>Build · Select</b> · click an object to move it · drag empty ground to look around";return;}
+  if(state.tool==="erase"){h.innerHTML="<b>Build · Erase</b> · click anything to remove it";return;}
+  const a=assetById[state.activeAsset];
+  h.innerHTML="<b>Build · Place</b> · "+(a&&a.cat==="tile"?"drag to paint floor":"click to drop <b>"+(a?a.name:"asset")+"</b>")+" · pick from the tray on the left";
+}
+let toastT;
+function toast(msg){const t=$("toast");t.textContent=msg;t.style.opacity="1";clearTimeout(toastT);toastT=setTimeout(()=>t.style.opacity="0",1300);}
+
+(function seed(){for(let cy=24;cy<48;cy++)for(let cx=32;cx<64;cx++)state.ground.set(cx+","+cy,"grass");})();
+buildTray(); setTool("place"); setMode("build"); setZoom(2); updateHint(); updateAvatarBtn();
+requestAnimationFrame(frame);
+</script>
+</body>
+</html>
