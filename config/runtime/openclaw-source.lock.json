@@ -1,0 +1,16 @@
+{
+  "installMode": "npm-package-in-container",
+  "package": "openclaw",
+  "runtimeBoundary": "repo-owned devcontainer and Docker only",
+  "docs": {
+    "gettingStarted": "https://docs.openclaw.ai/start/getting-started",
+    "gatewayCli": "https://docs.openclaw.ai/cli/gateway",
+    "doctor": "https://docs.openclaw.ai/doctor",
+    "onboard": "https://docs.openclaw.ai/cli/onboard"
+  },
+  "overrideContract": {
+    "packageEnv": "OPENCLAW_PACKAGE",
+    "gatewayPortEnv": "OPENCLAW_GATEWAY_PORT",
+    "requiredEnv": "OPENCLAW_REQUIRED"
+  }
+}
