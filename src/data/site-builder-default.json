@@ -1,0 +1,32 @@
+{
+  "hero": {
+  "eyebrow": "Prismtek x AutoMindLab x Taylor",
+    "title": "Browser-native games, creator tools, and operator-grade AI systems.",
+  "description": "Prismtek.dev is now the public front door for a broader stack: playful browser products, BMO-powered workflows, and enterprise OpenClaw delivery through AutoMindLab, the partner venture Cody and Taylor are building together. The site keeps the pixel-art soul you liked while running on a maintainable React and Cloudflare foundation.",
+    "primaryLabel": "Open Prism Agent",
+    "primaryHref": "/prism-agent/",
+    "secondaryLabel": "Browse projects",
+    "secondaryHref": "/projects/",
+    "ghostLabel": "View services",
+    "ghostHref": "/services/"
+  },
+  "background": {
+    "zoomDurationSeconds": 44,
+    "zoomScale": 1.18,
+    "overlayOpacity": 0.58,
+    "hazeOpacity": 0.46,
+    "hueRotate": -10,
+    "saturation": 0.94
+  },
+  "contact": {
+    "ownerEmail": "prismtek@agentmail.to",
+    "bmoEmail": "bmo-tron@agentmail.to",
+    "cta": "Talk to BMO first, or use the contact page for structured project intake and enterprise delivery requests."
+  },
+  "sections": {
+    "featuredGamesTitle": "Featured Games",
+    "featuredGamesBody": "The front-page favorites now open through the shared game hub first, so every title gets the same leaderboard and async challenge layer.",
+    "missionControlTitle": "Accounts, Mission Control, and Builder",
+    "missionControlBody": "Mission Control is now a real HTML workstation with admin-only access, and Builder Studio gives Prismtek a site-native editing surface instead of pretending the browser is a desktop shell."
+  }
+}

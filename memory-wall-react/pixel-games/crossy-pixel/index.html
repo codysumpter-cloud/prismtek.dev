@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Crossy Pixel</title>
+  <style>
+    body{margin:0;background:#0b132b;color:#fff;font-family:monospace;display:grid;place-items:center;min-height:100vh}
+    .wrap{padding:10px;display:grid;gap:8px;justify-items:center;max-width:96vw}
+    canvas{image-rendering:pixelated;border:3px solid #8aa0ff;width:min(92vw,420px);height:auto}
+    .pad{display:grid;grid-template-columns:repeat(3,64px);gap:6px;justify-content:center}
+    .pad button{height:46px;background:#1b2458;color:#fff;border:1px solid #5e76ff}
+    .row{display:flex;gap:8px;justify-content:center}
+    .row button{padding:8px 12px;background:#1b2458;color:#fff;border:1px solid #5e76ff}
+    .lb{padding:10px;border:1px solid #5e76ff;background:#10193d;text-align:left;width:min(92vw,420px)}
+    .lb h4{margin:0 0 8px}
+    .lb ol{margin:0;padding-left:20px;display:grid;gap:4px}
+  </style>
+</head>
+<body>
+<div class="wrap">
+  <h3>Crossy Pixel</h3>
+  <canvas id="c" width="320" height="480"></canvas>
+  <div id="ui">Lives 3 - Score 0 - Level 1 - Best 0</div><div class="row"><button id="pause">Pause</button><button id="restart">Restart</button></div>
+  <div>Reach the top lanes repeatedly. Avoid traffic and use logs to cross water.</div>
+  <div class="pad"><button></button><button id="u">UP</button><button></button><button id="l">LEFT</button><button id="d">DOWN</button><button id="r">RIGHT</button></div>
+  <div id="lb" class="lb"><h4>Top hoppers</h4><ol><li>Loading leaderboard...</li></ol></div>
+</div>
+<script type="module" src="./crossy-runtime.js"></script>
+<script src="/memory-wall-react/pixel-games/shared/platform.js"></script>
+</body>
+</html>
