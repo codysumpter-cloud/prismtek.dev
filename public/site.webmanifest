@@ -1,0 +1,21 @@
+{
+  "name": "Prismtek",
+  "short_name": "Prismtek",
+  "description": "Prismtek is the home base for pixel-art games, creator tools, community systems, and BMO-powered mission control.",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#0f1023",
+  "theme_color": "#0f1023",
+  "icons": [
+    {
+      "src": "/android-chrome-192x192.png",
+      "sizes": "192x192",
+      "type": "image/png"
+    },
+    {
+      "src": "/android-chrome-512x512.png",
+      "sizes": "512x512",
+      "type": "image/png"
+    }
+  ]
+}
