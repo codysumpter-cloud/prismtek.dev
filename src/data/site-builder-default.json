@@ -1,0 +1,32 @@
+{
+  "hero": {
+    "eyebrow": "Prismtek creative arcade",
+    "title": "Make pixel art, play browser games, and build with Pixel Studio.",
+    "description": "Prismtek is the home for Pixel Studio, Prismtek's current on-site creative tool, plus browser arcade games, community spaces, and BMO-guided creative help. PixelLab / pixellab.ai is a separate external service.",
+    "primaryLabel": "Open Pixel Studio",
+    "primaryHref": "/pixel-studio/",
+    "secondaryLabel": "Play the arcade",
+    "secondaryHref": "/arcade-games/",
+    "ghostLabel": "Chat with BMO",
+    "ghostHref": "/prism-agent/"
+  },
+  "background": {
+    "zoomDurationSeconds": 44,
+    "zoomScale": 1.18,
+    "overlayOpacity": 0.58,
+    "hazeOpacity": 0.46,
+    "hueRotate": -10,
+    "saturation": 0.94
+  },
+  "contact": {
+    "ownerEmail": "prismtek@agentmail.to",
+    "bmoEmail": "bmo-tron@agentmail.to",
+    "cta": "Start with Pixel Studio or the arcade, then use BMO or the contact page if you want help, feedback, or project support."
+  },
+  "sections": {
+    "featuredGamesTitle": "Play the arcade",
+    "featuredGamesBody": "Jump into replayable browser games with public score chasing, fast launch paths, and game hubs that work on desktop and mobile.",
+    "missionControlTitle": "Accounts, community, and next steps",
+    "missionControlBody": "Create an account to keep your identity and progress, visit community spaces like Memory Wall, and move between Pixel Studio, games, and BMO without getting lost."
+  }
+}
