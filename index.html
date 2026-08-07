@@ -44,8 +44,39 @@
     <link rel="stylesheet" href="/site-ui-overrides.css" />
     <link rel="stylesheet" href="/site-pixel-theme.css" />
     <script type="module" src="/src/main.tsx"></script>
-    <!-- Pocket Buddy: exact Pocket Bird-derived runtime/art from the canonical fork. -->
-    <script defer src="https://cdn.jsdelivr.net/gh/codysumpter-cloud/Pocket-Buddy@main/dist/web/birb.embed.js"></script>
+
+    <!-- Pocket Buddy: use the known-good upstream web bundle while the renamed fork evolves. -->
+    <script defer src="https://cdn.jsdelivr.net/gh/IdreesInc/Pocket-Bird@main/dist/web/birb.embed.js"></script>
+    <script>
+      document.addEventListener('DOMContentLoaded', () => {
+        const isAppleMobile = /iPhone|iPad|iPod/i.test(navigator.userAgent);
+        if (!isAppleMobile) return;
+
+        let attempts = 0;
+        const timer = window.setInterval(() => {
+          attempts += 1;
+          const host = document.getElementById('birb-shadow-host');
+          const shadowRoot = host && host.shadowRoot;
+          if (!shadowRoot) {
+            if (attempts >= 200) window.clearInterval(timer);
+            return;
+          }
+
+          if (!shadowRoot.getElementById('prismtek-pocket-buddy-ios-fix')) {
+            const style = document.createElement('style');
+            style.id = 'prismtek-pocket-buddy-ios-fix';
+            style.textContent = `
+              #birb:not(.birb-absolute) {
+                bottom: calc(92px + env(safe-area-inset-bottom)) !important;
+              }
+            `;
+            shadowRoot.appendChild(style);
+          }
+
+          window.clearInterval(timer);
+        }, 50);
+      });
+    </script>
   </head>
   <body>
     <div id="root"></div>
